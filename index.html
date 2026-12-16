@@ -86,11 +86,11 @@ body.cine #lb1,body.cine #lb2{transform:none}body.cine #hud,body.cine #tc,body.c
 
 /* Menu principal reorganizado */
 #menu{align-items:stretch;padding:clamp(8px,2vh,20px);background:radial-gradient(ellipse at 15% 10%,rgba(232,50,30,.25),transparent 42%),radial-gradient(ellipse at 85% 90%,rgba(47,140,255,.22),transparent 45%),linear-gradient(145deg,rgba(5,8,15,.97),rgba(13,20,33,.96))}
-#mw{width:min(980px,100%);display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"title title" "tag tag" "p1 p1" "modes modes" "help help";align-content:center;gap:clamp(8px,1.5vh,14px);padding:8px 0;margin:auto}
+#mw{width:min(980px,100%);display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"title title" "tag tag" "p1 p1" "p2 p2" "modes modes" "help help";align-content:center;gap:clamp(8px,1.5vh,14px);padding:8px 0;margin:auto}
 #mw>.ttl{grid-area:title;margin:0 auto}
 #mw>.tag{grid-area:tag;text-align:center;margin:0 0 2px}
 #mw>.pn:nth-of-type(1){grid-area:p1}
-#mw>#opponentPanel{display:none}
+#mw>#opponentPanel{grid-area:p2;display:block}
 #mw>.pn:nth-of-type(3){grid-area:modes}
 #mw>#hd{grid-area:help}
 #menu .ttl small{font-size:clamp(18px,4vh,32px);letter-spacing:.38em}
@@ -115,7 +115,7 @@ body.cine #lb1,body.cine #lb2{transform:none}body.cine #hud,body.cine #tc,body.c
 #hd{border:1px solid rgba(130,157,190,.25);border-radius:8px;background:rgba(12,19,31,.75)}
 #hd summary{padding:9px 12px}
 #hd #help{box-sizing:border-box;width:100%;max-width:none;margin:0;border:0;border-top:1px solid #2b3a52;border-radius:0 0 8px 8px}
-@media(max-width:650px){#mw{grid-template-columns:1fr;grid-template-areas:"title" "tag" "p1" "modes" "help";align-content:start;max-width:520px}#menu .ttl b{font-size:clamp(46px,10vh,72px)}#r1,#r2{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:650px){#mw{grid-template-columns:1fr;grid-template-areas:"title" "tag" "p1" "p2" "modes" "help";align-content:start;max-width:520px}#menu .ttl b{font-size:clamp(46px,10vh,72px)}#r1,#r2{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-height:560px){#menu{padding:5px 9px}#mw{gap:6px;align-content:start}#menu .ttl small{display:none}#menu .ttl b{font-size:42px}#menu .tag{font-size:9px}#menu .pn{padding:5px 8px;gap:5px}#menu .chip img{height:42px;width:34px}#menu .chip{padding:3px 2px;font-size:10px}#menu .chip small{font-size:9px!important}#menu .row:has(#b1) button{padding:6px 10px;font-size:15px}#menu #help{font-size:10px;line-height:1.3}}
 @media(prefers-reduced-motion:reduce){#menu .chip img{animation:none}}
 
@@ -570,7 +570,7 @@ cy=function(r,h,c,y,p){const k=r+'_'+h,g=CC[k]||(CC[k]=new THREE.CylinderGeometr
 
 let q=0,ac=0,nf=0;
 function setQ(l){q=l;R.setPixelRatio([Math.min(devicePixelRatio,1.25),1,.85,.7][l]);R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(l>=2)dl.castShadow=false;window.TIER&&TIER(l);try{R.render(S,cam)}catch(e){}}
-addEventListener('resize',()=>setQ(q));setQ(0);
+addEventListener('resize',()=>setQ(q));q=((matchMedia&&matchMedia('(pointer:coarse)').matches)||devicePixelRatio>=2)?1:0;setQ(q);
 const _p=pose;pose=function(f,tt,dt){_p(f,tt,dt);if(f.fxo||f.en!=null){f._p=null;return}
  const g=f.g,tq=f.tq,hd=f.hd,b=f.b,mv=f.walk>0,id=f.at<=0&&f.stun<=0&&!f.blk&&!f.ko&&f.y<=0&&!f.win;
  if(f.ko){if(!f.k0)f.k0=tt;const p=Math.min(1,(tt-f.k0)/.45),e=1-Math.pow(1-p,3);g.rotation.x=-Math.PI/2*e;g.position.y=.4*e+Math.sin(p*Math.PI)*.5*(1-p)}else f.k0=0;
@@ -587,8 +587,8 @@ const _p=pose;pose=function(f,tt,dt){_p(f,tt,dt);if(f.fxo||f.en!=null){f._p=null
  const L=[f.aR,f.aL,f.lR,f.lL,tq,hd],k=1-Math.exp(-dt*34);f._p=f._p||L.map(l=>({x:l.rotation.x,y:l.rotation.y,z:l.rotation.z}));
  L.forEach((l,j)=>{const p=f._p[j];p.x+=(l.rotation.x-p.x)*k;p.y+=(l.rotation.y-p.y)*k;p.z+=(l.rotation.z-p.z)*k;l.rotation.set(p.x,p.y,p.z)});
  f._by=f._by==null?b.position.y:f._by+(b.position.y-f._by)*k;b.position.y=f._by};
-let lt=performance.now();(function tk(n){requestAnimationFrame(tk);const dt=Math.min((n-lt)/1000,.05);lt=n;if(document.hidden||paused||(st!='fight'&&st!='cine')){ac=nf=0;return}
- ac+=dt;if(++nf==90){if(ac/90>.021&&q<3)setQ(q+1);ac=nf=0}})(performance.now());
+let lt=performance.now();(function tk(n){requestAnimationFrame(tk);const raw=(n-lt)/1000,dt=Math.min(raw,.05);lt=n;if(document.hidden||paused||(st!='fight'&&st!='cine')){ac=nf=0;return}
+ ac+=Math.min(raw,.25);if(++nf==60){if(ac/60>.02&&q<3)setQ(q+1);ac=nf=0}})(performance.now());
 setF(sel[0],sel[1]);
 })();
 </script>
@@ -624,8 +624,8 @@ window.SUPER=async function(f,o){const m=mid,n=f.ch.n=='MAURO'?'ai':f.ch.in,d=f.
 // lutadores em alta definição: malhas finas, materiais PBR e anatomia detalhada
 (function(){
 const GS={},GY={},rn=Math.random,isSk=c=>CH.some(h=>h.sk==c),std=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:r==null?(isSk(c)?.45:.82):r,metalness:0});
-sp=function(r,c,x,y,z,p,sx,sy,sz){const g=GS[r]||(GS[r]=new THREE.SphereGeometry(r,32,24)),m=new THREE.Mesh(g,std(c));m.position.set(x,y,z);m.scale.set(sx||1,sy||1,sz||1);m.castShadow=true;p.add(m);return m};
-cy=function(r,h,c,y,p){const k=r+'_'+h,g=GY[k]||(GY[k]=new THREE.CylinderGeometry(r,r*.9,h,28,2)),m=new THREE.Mesh(g,std(c));m.position.y=y;m.castShadow=true;p.add(m)};
+const LQ=!!(matchMedia&&matchMedia('(pointer:coarse)').matches);sp=function(r,c,x,y,z,p,sx,sy,sz){const g=GS[r]||(GS[r]=new THREE.SphereGeometry(r,LQ?18:32,LQ?13:24)),m=new THREE.Mesh(g,std(c));m.position.set(x,y,z);m.scale.set(sx||1,sy||1,sz||1);m.castShadow=true;p.add(m);return m};
+cy=function(r,h,c,y,p){const k=r+'_'+h,g=GY[k]||(GY[k]=new THREE.CylinderGeometry(r,r*.9,h,LQ?16:28,LQ?1:2)),m=new THREE.Mesh(g,std(c));m.position.y=y;m.castShadow=true;p.add(m)};
 const _mk=mk;mk=function(i){const f=_mk(i),c=f.ch,tq=f.tq,hd=f.hd,M={},mask=c.acc=='mask',pk=c.sk,sh=c.sh,pa=c.pa,lg=c.sock||pa;
  f.g.traverse(m=>{if(m.isMesh&&m.material.isMeshToonMaterial)m.material=std(m.material.color.getHex())});
  const mt=(col,r)=>M[col+'_'+r]||(M[col+'_'+r]=std(col,r)),
