@@ -280,9 +280,8 @@ function runCine(dt,host){ct+=dt;F.forEach((f,k)=>cineFx(f,k,ct-k*2.4-.2));
  if(ct>5.6&&host)beginRound()}
 // IA
 function cpu(f,o,dt){
- if(SUB=='train')return{l:0,r:0,u:0,b:0,p:0,k:0,s:0};
  ai.t-=dt;const d=Math.abs(o.x-f.x),dir=o.x>f.x?1:-1;
- const skill=cl(.58+(DIF||0)*.18, .55, .96),react=skill>.8?.085:.14;
+ const skill=Math.max(.55,Math.min(.96,.58+(window.DIF||0)*.18)),react=skill>.8?.085:.14;
  if(ai.t<=0){ai.t=react+Math.random()*(.12+(1-skill)*.18);
   const a={l:0,r:0,u:0,b:0,p:0,k:0,s:0},r=Math.random();
   // Reage a ataques previsíveis e procura contra-atacar após defender.
@@ -394,8 +393,9 @@ function loop(n){requestAnimationFrame(loop);let rd=Math.min((n-last)/1000,.05);
 requestAnimationFrame(loop);
 </script>
 <script>
+window.DIF=0;
 (function(){
-let SUB='',TI=0,TW=[],MD={},DIF=0,REC=[],RECON=0,PLAY=0,PI=0,SHB=0,FIN=0,H=[],BR=0,brutal=0,vt=0,mt2=0,cyc=-1;
+let SUB='',TI=0,TW=[],MD={},REC=[],RECON=0,PLAY=0,PI=0,SHB=0,FIN=0,H=[],BR=0,brutal=0,vt=0,mt2=0,cyc=-1;
 let SV={u:{fat:1,bru:1},eq:''};
 const tst=t=>{msg(t);setTimeout(()=>{if($('msg').textContent==t&&st=='fight')msg('')},800)};
 function dmg(v,d,dir,s2){if(v.ko||st!='fight')return;v.hp-=d;v.stun=s2||.4;v.at=0;v.kv=dir*5;v.vy=6;burst(v.x,v.y+1.6,0xff8a1a,16,6);beep(100,.15,'sawtooth',.12);sh=.5;if(v.hp<=0){v.hp=0;v.ko=1;slow=1.2;burst(v.x,v.y+1.5,0xffffff,26,8)}}
@@ -742,7 +742,7 @@ const TN=12,mkTrail=()=>{const g=new THREE.BufferGeometry(),pos=new Float32Array
  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,blending:ADD,depthWrite:false,depthTest:false,side:THREE.DoubleSide,fog:false}));m.frustumCulled=false;m.renderOrder=18;m.visible=false;S.add(m);return{m,pts:[],pos,g}},TR=[mkTrail(),mkTrail()];
 function updTrail(t,dt,add,W,life,col){const P=t.pts;if(add)P.unshift({x:add.x,y:add.y,a:0});P.forEach(p=>p.a+=dt);while(P.length&&P[P.length-1].a>life)P.pop();if(P.length>TN)P.length=TN;
  if(P.length<2){t.m.visible=false;return}t.m.visible=true;t.m.material.color.setHex(col);const n=P.length-1;
- for(let i=0;i<TN;i++){const p=P[Math.min(i,n)],a=P[Math.max(i-1,0)],b=P[Math.min(i+1,n)];let dx=a.x-b.x,dy=a.y-b.y;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const w=i<=n?W*(1-p.a/life)*(1-i/TN*.5):0,o=i*6;
+ for(let i=0;i<TN;i++){const p=P[Math.min(i,n)],a=P[Math.max(i-1,0)],b=P[Math.min(i+1,n)];if(!p||!a||!b)continue;let dx=a.x-b.x,dy=a.y-b.y;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const w=i<=n?W*(1-p.a/life)*(1-i/TN*.5):0,o=i*6;
   t.pos[o]=p.x-dy*w;t.pos[o+1]=p.y+dx*w;t.pos[o+2]=.55;t.pos[o+3]=p.x+dy*w;t.pos[o+4]=p.y-dx*w;t.pos[o+5]=.55}
  t.g.attributes.position.needsUpdate=true}
 const tv=new V3();
@@ -1279,7 +1279,6 @@ let quiet=0;const _bp=beep;beep=function(f,d,ty,v){if(quiet)return;_bp(f,d,ty,(v
 function vx(f,k){if(!ok()||!VO)return;const n=performance.now();if(n-(f._vt||0)<(k=='a'?350:180)&&k!='k')return;f._vt=n;const c=CT[nm(f)],t=T0(),d=k=='k'?.7:k=='w'?.45:k=='h'?.22:.2,f0=c.f*(k=='h'?1.3:k=='a'?1.15:k=='w'?1:.9),f1=f0*(k=='a'?1.35:k=='w'?1.4:.55),vw=k=='a'?[800,1250]:k=='h'?[650,1000]:k=='k'?[450,800]:[700,1150],o=AC.createOscillator(),g=AC.createGain();
  o.type='sawtooth';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1.6,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);
  vw.forEach(fr=>{const b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=fr*c.fm;b.Q.value=6;o.connect(b);b.connect(g)});g.connect(SB);o.start(t);o.stop(t+d+.02)}
-BARK.PROFESSORA=['Atenção à explicação!','Isso vai cair na prova!','Silêncio na sala!'];BARK.CORRETOR=['Postura correta!','Alinhe a guarda!','Coluna reta!'];BARK.CASCA=['Cuidado com o chão!','Escorregou!','Foi uma jogada de mestre!'];BARK.O=['A tempestade chegou!','Mudança brusca no tempo!','Alerta climático!'];BARK.CARA=['Olha a jogada!','Tava tudo planejado!','Xeque-mate!'];
 let VS=[];const lv=()=>{try{VS=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang))}catch(e){}};lv();try{speechSynthesis.onvoiceschanged=lv}catch(e){}
 function say(t,c,an){if(!VO||!window.speechSynthesis||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[“”"]/g,''));u.lang='pt-BR';const v=VS[(an?0:c.vi)%(VS.length||1)];if(v)u.voice=v;u.pitch=an?.5:c.sp;u.rate=an?.95:c.sr;speechSynthesis.speak(u)}catch(e){}}
 let lf=null,lm='';const _SU=window.SUPER;window.SUPER=function(f,o){lf=f;return _SU(f,o)};
@@ -1295,6 +1294,7 @@ const BARK={
  CELESTIN:['Precisão total.','Tudo calculado!','Hora da receita!'],FERNANDO:['É tudo ou nada!','Aposta ganha!','Pode pagar!'],
  JOHN:['Resultado previsto.','Erro de cálculo!','Xeque-mate!'],MAURO:['A tecnologia venceu!','Sistema ativado!','Sem chance!']
 };
+BARK.PROFESSORA=['Atenção à explicação!','Isso vai cair na prova!','Silêncio na sala!'];BARK.CORRETOR=['Postura correta!','Alinhe a guarda!','Coluna reta!'];BARK.CASCA=['Cuidado com o chão!','Escorregou!','Foi uma jogada de mestre!'];BARK.O=['A tempestade chegou!','Mudança brusca no tempo!','Alerta climático!'];BARK.CARA=['Olha a jogada!','Tava tudo planejado!','Xeque-mate!'];
 const barkAt={};
 const _st=start;start=function(f,t){quiet=1;_st(f,t);quiet=0;if(ok()){const n=nm(f);SX.w(CT[n],t=='k'||t=='w'||t=='ak');if('shukw'.includes(t)&&(t!='k'||rn()<.5)||t=='p'&&rn()<.3)vx(f,'a');
  if(t!='b'&&t!='u'&&t!='s'&&(!barkAt[n]||performance.now()-barkAt[n]>4200)&&rn()<.24){barkAt[n]=performance.now();const lines=BARK[n]||[];if(lines.length)say(lines[(rn()*lines.length)|0],CT[n])}}};
