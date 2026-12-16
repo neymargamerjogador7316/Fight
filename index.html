@@ -90,7 +90,7 @@ body.cine #lb1,body.cine #lb2{transform:none}body.cine #hud,body.cine #tc,body.c
 #mw>.ttl{grid-area:title;margin:0 auto}
 #mw>.tag{grid-area:tag;text-align:center;margin:0 0 2px}
 #mw>.pn:nth-of-type(1){grid-area:p1}
-#mw>#opponentPanel{display:none}
+
 #mw>.pn:nth-of-type(3){grid-area:modes}
 #mw>#hd{grid-area:help}
 #menu .ttl small{font-size:clamp(18px,4vh,32px);letter-spacing:.38em}
@@ -1559,7 +1559,7 @@ window.FATX=async function(w,l){
 })();
 </script>
 
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}))</script>
 
 <script>
 // Ajustes finais: golpes do Sombra sem hit-stop e render mais leve nas finalizações.
@@ -1578,6 +1578,10 @@ window.FATX=async function(w,l){
   finally{R.setPixelRatio(px)}
  };
 })();
+</script>
+<script>
+(()=>{const _c=cpu;cpu=function(f,o,dt){try{return _c(f,o,dt)}catch(e){console.error('cpu',e);return{l:0,r:0,u:0,b:0,p:0,k:0,s:0}}};
+const v=document.createElement('div');v.textContent='v5';v.style.cssText='position:fixed;left:6px;bottom:3px;z-index:3;font:10px system-ui;color:#fff;opacity:.45;pointer-events:none';document.body.appendChild(v)})();
 </script>
 </body>
 </html>
