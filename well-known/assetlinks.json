@@ -1,8 +1,0 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.neymargamerjogador7316.twa",
-        "sha256_cert_fingerprints": ["B2:6D:A2:46:7A:B3:13:D4:49:51:DF:23:54:65:C3:7E:7D:F6:14:A9:10:D1:EF:73:98:0D:B0:11:BD:EC:6F:46"]
-      }
-    }]
