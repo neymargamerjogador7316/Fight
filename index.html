@@ -1456,7 +1456,12 @@ SOMBRA:{t:'SILÊNCIO',a:'sF',c:'#b06bff',h:1.8,sh:0,cam:'dutch',j:()=>seq([880,6
 CELESTIN:{t:'VENENO',a:'sG',c:'#4fd1a5',h:1.8,sh:.1,cam:'dutch',j:()=>seq([740,698,659,622,587],.1,'sawtooth',.06)},
 FERNANDO:{t:'ALL IN!',a:'sZ',c:'#ffd84a',h:1.3,sh:.6,cam:'low',j:()=>seq([523,659,784,1047,1319],.08)},
 JOHN:{t:'f(x)=VITÓRIA',a:'sL',c:'#c8ff3a',h:1.8,sh:.2,cam:'crane',j:()=>seq([1000,1300,1000,1600],.07)},
-MAURO:{t:'CARREGANDO…',a:'sG',c:'#40e0ff',h:1.8,sh:.3,cam:'orbit',j:()=>seq([1200,1500,1800,2400],.06,'square',.06)}};
+MAURO:{t:'CARREGANDO…',a:'sG',c:'#40e0ff',h:1.8,sh:.3,cam:'orbit',j:()=>seq([1200,1500,1800,2400],.06,'square',.06)},
+PROFESSORA:{t:'PROVA SURPRESA',a:'sL',c:'#62d6ff',h:1.8,sh:.2,cam:'crane',j:()=>seq([660,660,880,660],.1,'triangle')},
+CORRETOR:{t:'POSTURA PERFEITA',a:'sD',c:'#8bffb0',h:1.0,sh:.9,cam:'low',j:()=>{beep(70,.3,'square',.2);setTimeout(()=>beep(90,.3,'square',.2),200)}},
+CASCA:{t:'ESCORREGOU!',a:'sZ',c:'#ffe34d',h:1.5,sh:.5,cam:'orbit',j:()=>seq([880,740,622,523,392],.09,'sine')},
+O:{t:'TEMPESTADE',a:'sG',c:'#8adfff',h:1.7,sh:.7,cam:'dutch',j:()=>{beep(45,.8,'sawtooth',.2);seq([2000,1500],.05,'sawtooth',.08)}},
+CARA:{t:'CARTAS NA MESA',a:'sR',c:'#ffa5e8',h:1.9,sh:.3,cam:'crane',j:()=>seq([523,659,784,659],.1,'triangle')}};
 const nm=f=>f.ch.n.split(' ')[0];
 const _rc=runCine;runCine=function(dt,host){_rc(dt,host);
  const k=ct<2.4?0:ct<4.8?1:-1;if(k<0||!F[k])return;const f=F[k],g=SG[nm(f)];if(!g)return;const tt=ct-k*2.4-.2,e=f._sg||(f._sg={});
@@ -1507,8 +1512,13 @@ const EM={
  CELESTIN:c=>add({x:R(0,W()),y:H(),vx:R(-30,30),vy:R(-260,-90),s:R(4,14),l:R(1.2,2),c}),
  FERNANDO:c=>add({x:R(0,W()),y:-10,vy:R(150,350),g:300,s:R(7,13),vr:R(-9,9),t:Math.random()<.5?'r':'c',l:R(1.5,2.4),c:Math.random()<.5?c:'#e8321e'}),
  JOHN:c=>add({x:R(0,W()),y:H(),vy:R(-300,-100),s:R(8,18),t:'x',tx:T[(Math.random()*7)|0],l:R(1.4,2.2),c}),
- MAURO:c=>add({x:R(0,W()),y:R(0,H()),s:R(10,60),t:'r',l:R(.1,.3),c:Math.random()<.5?c:'#ff2bd6'})};
-const nm=f=>f.ch.n.split(' ')[0],COL={SAMUEL:'#ffd84a',JEFF:'#ff7ac8',SOMBRA:'#b06bff','TITÃ':'#5dffb0',CELESTIN:'#4fd1a5',FERNANDO:'#ffd84a',JOHN:'#c8ff3a',MAURO:'#40e0ff'};
+ MAURO:c=>add({x:R(0,W()),y:R(0,H()),s:R(10,60),t:'r',l:R(.1,.3),c:Math.random()<.5?c:'#ff2bd6'}),
+ PROFESSORA:c=>add({x:R(0,W()),y:H(),vy:R(-300,-120),s:R(8,16),t:'x',tx:['A+','?','!','π','10'][(Math.random()*5)|0],l:R(1.4,2.2),c}),
+ CORRETOR:c=>add({x:R(0,W()),y:-10,vy:R(500,900),t:'l',len:R(40,120),r:1.5708,s:R(2,4),l:R(.5,.9),c}),
+ CASCA:c=>add({x:R(0,W()),y:-10,vy:R(100,300),g:500,s:R(6,12),t:Math.random()<.5?'c':'r',vr:R(-9,9),l:R(1.4,2.2),c:Math.random()<.5?c:'#fff3a0'}),
+ O:c=>add({x:R(0,W()),y:-10,vx:-180,vy:R(900,1400),t:'l',len:R(30,80),r:1.9,s:R(2,4),l:R(.5,.8),c}),
+ CARA:c=>add({x:R(0,W()),y:H(),vy:R(-350,-120),s:R(9,18),t:'x',tx:['♠','♥','♦','♣'][(Math.random()*4)|0],l:R(1.4,2.2),c:Math.random()<.5?c:'#fff'})};
+const nm=f=>f.ch.n.split(' ')[0],COL={SAMUEL:'#ffd84a',JEFF:'#ff7ac8',SOMBRA:'#b06bff','TITÃ':'#5dffb0',CELESTIN:'#4fd1a5',FERNANDO:'#ffd84a',JOHN:'#c8ff3a',MAURO:'#40e0ff',PROFESSORA:'#62d6ff',CORRETOR:'#8bffb0',CASCA:'#ffe34d',O:'#8adfff',CARA:'#ffa5e8'};
 const _rc=runCine;runCine=function(dt,host){_rc(dt,host);
  const k=ct<2.4?0:ct<4.8?1:-1;if(k<0||!F[k])return;const f=F[k],n=nm(f),c=COL[n]||'#ffc21a',tt=ct-k*2.4-.2,e=f._s2||(f._s2={});
  if(tt>0&&tt<2.2){const em=EM[n];if(em)for(let i=0;i<(n=='MAURO'||n=='SAMUEL'?3:2);i++)em(c)}
@@ -1530,6 +1540,7 @@ window.FATX=async function(w,l){
  f.animate([{transform:'scale(8) rotate(-8deg)',opacity:0},{transform:'scale(.9) rotate(2deg)',opacity:1,offset:.18},{transform:'scale(1)',opacity:1,offset:.3},{transform:'scale(1.05)',opacity:1,offset:.9},{transform:'scale(1.4)',opacity:0}],{duration:2400}).onfinish=()=>f.remove();
  sh=2.2;slow=Math.max(slow||0,2);beep(30,1.2,'sawtooth',.28);setTimeout(()=>beep(80,.4,'square',.2),180);
 };
+window.__FX={add,lines,ring,zoom};
 })();
 </script>
 <script>
@@ -1544,7 +1555,8 @@ window.FATX=async function(w,l){
   MAURO:{c:'#40e0ff',hex:0x40e0ff,tag:'SINGULARIDADE'},
   CELESTIN:{c:'#4fd1a5',hex:0x4fd1a5,tag:'PRECISÃO VENENOSA'},
   FERNANDO:{c:'#ffd84a',hex:0xffd84a,tag:'ALL IN'},
-  JOHN:{c:'#c8ff3a',hex:0xc8ff3a,tag:'EQUAÇÃO FINAL'}
+  JOHN:{c:'#c8ff3a',hex:0xc8ff3a,tag:'EQUAÇÃO FINAL'},
+   PROFESSORA:{c:'#62d6ff',hex:0x62d6ff,tag:'PROVA SURPRESA'},CORRETOR:{c:'#8bffb0',hex:0x8bffb0,tag:'ALINHAMENTO TOTAL'},CASCA:{c:'#ffe34d',hex:0xffe34d,tag:'ESCORREGÃO FATAL'},O:{c:'#8adfff',hex:0x8adfff,tag:'TEMPESTADE PERFEITA'},CARA:{c:'#ffa5e8',hex:0xffa5e8,tag:'XEQUE-MATE'}
  };
  const key=f=>(f?.ch?.n||'').split(' ')[0].toUpperCase();
  const cfg=f=>CFG[key(f)]||CFG.SAMUEL;
@@ -1581,7 +1593,31 @@ window.FATX=async function(w,l){
 </script>
 <script>
 (()=>{const _c=cpu;cpu=function(f,o,dt){try{return _c(f,o,dt)}catch(e){console.error('cpu',e);return{l:0,r:0,u:0,b:0,p:0,k:0,s:0}}};
-const v=document.createElement('div');v.textContent='v5';v.style.cssText='position:fixed;left:6px;bottom:3px;z-index:3;font:10px system-ui;color:#fff;opacity:.45;pointer-events:none';document.body.appendChild(v)})();
+const v=document.createElement('div');v.textContent='v6';v.style.cssText='position:fixed;left:6px;bottom:3px;z-index:3;font:10px system-ui;color:#fff;opacity:.45;pointer-events:none';document.body.appendChild(v)})();
+</script>
+<script>
+// ===== v6: sem voz de IA, música para ao sair, golpes/supers/fatalities por personagem =====
+(()=>{
+try{const P=window.SpeechSynthesis&&SpeechSynthesis.prototype;if(P)P.speak=function(){};speechSynthesis.cancel()}catch(e){}
+const vv=document.getElementById('vv');if(vv)vv.style.display='none';
+const off=()=>{try{if(typeof AC!=='undefined'&&AC&&AC.state=='running')AC.suspend()}catch(e){}},on=()=>{try{if(typeof AC!=='undefined'&&AC&&AC.state=='suspended')AC.resume()}catch(e){}};
+document.addEventListener('visibilitychange',()=>document.hidden?off():on());addEventListener('pagehide',off);addEventListener('blur',off);addEventListener('focus',on);
+const hx=f=>'#'+((f&&f.ch&&f.ch.col)||16777215).toString(16).padStart(6,'0'),K=f=>f.ch.n.split(' ')[0].toUpperCase();
+// golpes: faíscas e ondas na cor de cada lutador; especiais pesam mais
+const _h=hit;hit=function(a,v,s){const r=_h(a,v,s);try{if(a&&v&&a.ch){const c=a.ch.col||16777215,big=a.ty=='s'||a.enh||(s&&(s.big||s.lau)),sp=a.ch.sp;
+ burst(v.x,1.3+Math.random()*.5,c,big?36:16,big?9:6);if(sp=='dash')burst(a.x,1.2,c,big?14:6,10);if(sp=='tele')burst(v.x+(Math.random()-.5)*2,1.8,c,8,5);
+ if(big||sp=='quake'){FX.ringAt(v.x,1.2,c,big?5:3,.5);sh=Math.max(sh,big?.55:.25)}else if(Math.random()<.5)FX.ringAt(v.x,1.3,c,2,.25);
+ beep(big?90:180+(c%7)*35,.08,big?'sawtooth':'square',.06)}}catch(e){}return r};
+// super: nome na tela, zoom, linhas de velocidade e ondas na cor do lutador
+const TG={SAMUEL:'ESTRELA DOURADA',JEFF:'GINGA RODOPIANTE',SOMBRA:'CLONES SOMBRIOS','TITÃ':'METEORO HUMANO',MAURO:'REDE NEURAL',CELESTIN:'FÓRMULA LETAL',FERNANDO:'ALL IN',JOHN:'EQUAÇÃO FINAL',PROFESSORA:'PROVA SURPRESA',CORRETOR:'ALINHAMENTO TOTAL',CASCA:'ESCORREGÃO FATAL',O:'TEMPESTADE PERFEITA',CARA:'XEQUE-MATE'};
+const sb=document.createElement('div');sb.style.cssText='position:fixed;left:0;right:0;top:36%;z-index:33;text-align:center;font:italic 900 clamp(30px,9vw,100px)/1 Impact,sans-serif;pointer-events:none;opacity:0;letter-spacing:.05em';document.body.appendChild(sb);
+const ban=(t,c)=>{sb.textContent=t;sb.style.color=c;sb.style.textShadow='4px 4px #000,0 0 30px '+c;sb.animate([{transform:'translateX(-110vw) skewX(-20deg)',opacity:1},{transform:'translateX(0) skewX(-8deg)',opacity:1,offset:.2},{transform:'translateX(0) skewX(-8deg)',opacity:1,offset:.8},{transform:'translateX(110vw) skewX(-20deg)',opacity:1}],{duration:1500})};
+const _S=window.SUPER;window.SUPER=async function(f,o){const c=hx(f),X=window.__FX;ban(TG[K(f)]||'SUPER',c);if(X){X.lines(c,110);X.zoom(1.4,700);X.ring(c);X.ring('#fff',150);X.ring(c,300)}sh=Math.max(sh,1.2);beep(70,.5,'sawtooth',.25);
+ const r=await _S(f,o);if(X){X.lines('#fff',80);X.zoom(1.25,500);X.ring(c);X.ring(c,200)}sh=Math.max(sh,1.5);return r};
+// fatality: explosão final na cor do vencedor
+const _F=window.FATX;window.FATX=async function(w,l){const c=hx(w),X=window.__FX;if(X)X.ring(c);const r=await _F(w,l);
+ if(X){X.lines(c,140);for(let i=0;i<170;i++){const a=Math.random()*6.283,v=300+Math.random()*1300;X.add({x:innerWidth/2,y:innerHeight*.55,vx:Math.cos(a)*v,vy:Math.sin(a)*v-300,g:1200,s:2+Math.random()*6,l:1+Math.random(),c})}[0,150,300,500].forEach(d=>X.ring(c,d))}return r};
+})();
 </script>
 </body>
 </html>
