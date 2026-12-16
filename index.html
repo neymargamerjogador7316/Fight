@@ -298,17 +298,22 @@ function netTick(dt){if(!room)return;
   if(net.bh!==null&&o.bh!==net.bh)l.pj=null;net.bh=o.bh;
   net.pjc-=dt;const p=r.pj;if(p&&net.pjc<=0&&st=='fight'&&!l.ko&&Math.abs(p.x-l.x)<.65&&Math.abs(p.y-(l.y+1.3))<1.2){net.pjc=.4;l.bh++;hit(r,l,PJ)}}
   if(mi==0){if(st=='fight'){time-=dt;if(F[0].ko||F[1].ko)endRound();else if(time<=0)endRound('TEMPO!')}}
-  else{const h=ps[0].presence;if(h.ep!==net.ep){net.ep=h.ep;resetRound()}const ph=h.ph||'wait';if(ph=='cine'){if(st!='cine')startCine()}else st=ph;round=h.rd||1;time=h.tm==null?60:h.tm;F[0].w=h.wa|0;F[1].w=h.wb|0;msg(String(h.m||''))}
+  else{const h=ps[0].presence;
+   if(h.ep!==net.ep){net.ep=h.ep;resetRound()}const ph=h.ph||'wait';if(ph=='cine'){if(st!='cine')startCine()}else st=ph;
+   if(h.sc!=null&&window.__apply&&window.__getScenario&&h.sc!==window.__getScenario())window.__apply(h.sc);
+   if(h.th!=null&&window.__setTheme&&window.__getTheme&&h.th!==window.__getTheme())window.__setTheme(h.th);
+   round=h.rd||1;time=h.tm==null?60:h.tm;F[0].w=h.wa|0;F[1].w=h.wb|0;msg(String(h.m||''))}
   if(st=='fight'){step(l,r,i,dt);updPj(l,r,dt)}if(st!='cine')sep();hud()}
  const n=performance.now();if(n-net.pt>50){net.pt=n;l=F[mi];
   const p={c:l.i,x:+l.x.toFixed(2),y:+l.y.toFixed(2),f:l.face,at:l.at>0?1:0,ty:l.ty,ac:l.ac,bk:l.blk,hp:Math.round(l.hp),ko:l.ko?1:0,st:l.stun>0?1:0,wk:l.walk>0?1:0,mt:Math.round(l.mt),cb:l.cb,hc:l.hc,bh:l.bh,px:l.pj?+l.pj.x.toFixed(2):null,py:l.pj?+l.pj.y.toFixed(2):null,pd:l.pj?l.pj.d:null};
-  if(mi==0&&ps.length>=2)Object.assign(p,{ph:st,rd:round,tm:Math.ceil(time),ep:net.ep,m:$('msg').textContent,wa:F[0].w,wb:F[1].w});
+  if(mi==0&&ps.length>=2)Object.assign(p,{ph:st,rd:round,tm:Math.ceil(time),ep:net.ep,m:$('msg').textContent,wa:F[0].w,wb:F[1].w,
+   sc:window.__getScenario?window.__getScenario():0,th:window.__getTheme?window.__getTheme():0});
   room.presence(p).catch(()=>{})}}
 async function goOnline(){const s=$('st');s.textContent='Conectando…';
  try{const rm=await claude.use('room');if(!rm){s.textContent='Online indisponível: seu amigo precisa abrir o link logado no Claude, com acesso ao jogo.';return}
   const code=($('rc').value.toLowerCase().replace(/[^a-z0-9]/g,'')||'amigos').slice(0,20);
   room=await rm.join('luta-'+code);mode=3;net={ac:null,hc:null,bh:null,ep:0,pt:0,role:0,pjc:0};
-  setF(sel[0],(sel[0]+1)%CH.length);st='wait';round=1;resetRound();msg('AGUARDANDO AMIGO…');$('menu').style.display='none';$('rm').textContent='Sala: '+code;
+  setF(sel[0],sel[0]);st='wait';round=1;resetRound();msg('AGUARDANDO AMIGO…');$('menu').style.display='none';$('rm').textContent='Sala: '+code;
   await room.presence({j:Date.now(),c:sel[0],x:0,y:0,f:1,at:0,hp:F[0].mx,ko:0,st:0,wk:0,bk:0,ac:0,hc:0,bh:0,mt:0,cb:0});
  }catch(e){s.textContent='Não consegui conectar: '+((e&&e.message)||'erro')}}
 // menu
@@ -721,6 +726,7 @@ const TH=[{d:0,s:1,l:1,bg:0x1a2438,f:0xffffff,hs:0xdbe8ff,hg:0x40384a,dc:0xfff0d
 let ti=0;
 function setTheme(i){const t=TH[i];ti=i;arena.forEach(a=>a.m.color.setHSL((a.h+t.d+1)%1,Math.min(1,a.s*t.s),Math.min(1,a.l*t.l)));if(floorM)floorM.color.setHex(t.f);bgB.setHex(t.bg);S.background.copy(bgB);S.fog.color.copy(bgB);
  if(hemi){hemi.color.setHex(t.hs);hemi.groundColor.setHex(t.hg)}dl.color.setHex(t.dc)}
+window.__setTheme=setTheme;window.__getTheme=()=>ti;
 const RL=[0,1].map(()=>{const l=new THREE.PointLight(0xffffff,0,14,1.6);S.add(l);return l});
 function hitFx(v,o,dmg){const at=o.at>0?A[o.ty]:null,blk=v.stun<=0,pw=at?at.dm:14;let t=pw<9?1:pw<13?2:3;if(at&&at.big||dmg>=v.mx*.1)t=3;
  let x=v.x-o.face*.35,y=v.y+1.55;if(o._tip&&Math.abs(o._tip.x-v.x)<2.2){x=o._tip.x;y=o._tip.y}
@@ -1287,7 +1293,7 @@ let lt=performance.now(),T=0;const _rd=R.render;R.render=function(s,c){const n=p
  try{if(curS){curS.an.forEach(f=>f(T,dt));const L=__L,k=Math.min(1,(S.background.r+S.background.g+S.background.b)/(L.bgB.r+L.bgB.g+L.bgB.b+1e-4));curS.sky.material.color.setScalar(k)}
  if(st=='fight'&&!paused&&mode!=3)F.forEach(f=>{if(f.bld>0){f.bld-=dt;f.hp=Math.max(1,f.hp-3*dt);if(rn()<.1)burst(f.x,f.y+1.5,0xb02020,1,2)}if(f._bt>0){f._bt-=dt;if(f._bt<=0)f._bs=0}if(nm(f)=='MAURO')f.mt=Math.min(100,f.mt+dt*1.2)})}catch(e){console.error(e)}
  return _rd.call(R,s,c)};
-window.__apply=apply;apply((rn()*25)|0);
+window.__apply=apply;window.__getScenario=()=>cs;apply((rn()*25)|0);
 const bt=(id,tx,l,fn)=>{const b=document.createElement('button');b.id=id;b.textContent=tx;b.style.cssText='position:fixed;left:'+l+';bottom:8px;z-index:12;width:38px;height:38px;padding:0;font-size:18px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;opacity:.8';b.onclick=e=>{e.stopPropagation();fn(b)};document.body.appendChild(b)};
 bt('mm','🎵','8px',b=>{MU=!MU;b.style.opacity=MU?.8:.3});bt('vv','🗣','54px',b=>{VO=!VO;if(!VO)try{speechSynthesis.cancel()}catch(e){}b.style.opacity=VO?.8:.3});
 })();
@@ -1301,7 +1307,11 @@ async function getIce(){if(Array.isArray(window.ICE_SERVERS)&&window.ICE_SERVERS
 async function join(name){const ICE=await getIce();return new Promise((res,rej)=>{
  if(!window.Peer)return rej(new Error('Sem internet ou PeerJS bloqueado'));
  const S={me:{},ot:null,c:null,p:null,n:0,h:0},id='fia-'+name+'-1';setInterval(()=>{const e=document.getElementById('rm');if(e&&/^(v4 · )?Sala/.test(e.textContent))e.textContent='v4 · Sala: '+name+' · '+(S.h?'anfitrião':'convidado')+' · link '+(S.c&&S.c.open?'ok':'não')+' · recebido '+S.n},500);
- const room={peers(){const a=[{peer:'a',isMe:true,sameTab:true,presence:S.me}];if(S.ot)a.push({peer:'b',isMe:false,presence:S.ot});return a},
+ const room={peers(){
+  const local={peer:S.h?'host':'guest',isMe:true,sameTab:true,presence:S.me};
+  const remote=S.ot?{peer:S.h?'guest':'host',isMe:false,sameTab:false,presence:S.ot}:null;
+  return S.h?(remote?[local,remote]:[local]):(remote?[remote,local]:[local]);
+ },
   presence(p){S.me=Object.assign({},S.me,p);if(S.c&&S.c.open)try{S.c.send(S.me)}catch(e){}return Promise.resolve()},
   leave(){try{S.p.destroy()}catch(e){}return Promise.resolve()}};
  const wire=c=>{S.c=c;c.on('data',d=>{S.ot=d;S.n++});c.on('close',()=>{S.ot=null});c.on('error',()=>{S.ot=null});const go=()=>{c.send(S.me)};c.open?go():c.on('open',go)};
