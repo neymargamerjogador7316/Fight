@@ -1302,7 +1302,7 @@ async function join(name){const ICE=await getIce();return new Promise((res,rej)=
  if(!window.Peer)return rej(new Error('Sem internet ou PeerJS bloqueado'));
  const S={me:{},ot:null,c:null,p:null,n:0,h:0},id='fia-'+name+'-1';setInterval(()=>{const e=document.getElementById('rm');if(e&&/^Sala/.test(e.textContent))e.textContent='Sala: '+name+' · '+(S.h?'anfitrião':'convidado')+' · link '+(S.c&&S.c.open?'ok':'não')+' · recebido '+S.n},500);
  const room={peers(){const a=[{peer:'a',isMe:true,sameTab:true,presence:S.me}];if(S.ot)a.push({peer:'b',isMe:false,presence:S.ot});return a},
-  presence(p){S.me=p;if(S.c&&S.c.open)try{S.c.send(p)}catch(e){}return Promise.resolve()},
+  presence(p){S.me=Object.assign({},S.me,p);if(S.c&&S.c.open)try{S.c.send(S.me)}catch(e){}return Promise.resolve()},
   leave(){try{S.p.destroy()}catch(e){}return Promise.resolve()}};
  const wire=c=>{S.c=c;c.on('data',d=>{S.ot=d;S.n++});c.on('close',()=>{S.ot=null});c.on('error',()=>{S.ot=null});const go=()=>{c.send(S.me)};c.open?go():c.on('open',go)};
  const guest=()=>{const p=S.p=new Peer(undefined,{config:ICE});p.on('error',e=>rej(new Error(e.type=='peer-unavailable'?'Sala não encontrada, tente de novo':e.type)));
