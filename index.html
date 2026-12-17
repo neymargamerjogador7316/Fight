@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.json">
-<script src="ice.js"></script>
+<script src="ice.js" defer></script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0c1420">
@@ -587,8 +587,8 @@ const _p=pose;pose=function(f,tt,dt){_p(f,tt,dt);if(f.fxo||f.en!=null){f._p=null
  const L=[f.aR,f.aL,f.lR,f.lL,tq,hd],k=1-Math.exp(-dt*34);f._p=f._p||L.map(l=>({x:l.rotation.x,y:l.rotation.y,z:l.rotation.z}));
  L.forEach((l,j)=>{const p=f._p[j];p.x+=(l.rotation.x-p.x)*k;p.y+=(l.rotation.y-p.y)*k;p.z+=(l.rotation.z-p.z)*k;l.rotation.set(p.x,p.y,p.z)});
  f._by=f._by==null?b.position.y:f._by+(b.position.y-f._by)*k;b.position.y=f._by};
-let lt=performance.now();(function tk(n){requestAnimationFrame(tk);const raw=(n-lt)/1000,dt=Math.min(raw,.05);lt=n;if(document.hidden||paused||(st!='fight'&&st!='cine')){ac=nf=0;return}
- ac+=Math.min(raw,.25);if(++nf==60){if(ac/60>.02&&q<3)setQ(q+1);ac=nf=0}})(performance.now());
+let lt=performance.now();(function tk(n){requestAnimationFrame(tk);const dt=Math.min((n-lt)/1000,.05);lt=n;if(document.hidden||paused||(st!='fight'&&st!='cine')){ac=nf=0;return}
+ ac+=dt;if(++nf==90){if(ac/90>.021&&q<3)setQ(q+1);ac=nf=0}})(performance.now());
 setF(sel[0],sel[1]);
 })();
 </script>
@@ -1403,7 +1403,6 @@ let quiet=0;const _bp=beep;beep=function(f,d,ty,v){if(quiet)return;_bp(f,d,ty,(v
 function vx(f,k){if(!ok()||!VO)return;const n=performance.now();if(n-(f._vt||0)<(k=='a'?350:180)&&k!='k')return;f._vt=n;const c=CT[nm(f)],t=T0(),d=k=='k'?.7:k=='w'?.45:k=='h'?.22:.2,f0=c.f*(k=='h'?1.3:k=='a'?1.15:k=='w'?1:.9),f1=f0*(k=='a'?1.35:k=='w'?1.4:.55),vw=k=='a'?[800,1250]:k=='h'?[650,1000]:k=='k'?[450,800]:[700,1150],o=AC.createOscillator(),g=AC.createGain();
  o.type='sawtooth';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1.6,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);
  vw.forEach(fr=>{const b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=fr*c.fm;b.Q.value=6;o.connect(b);b.connect(g)});g.connect(SB);o.start(t);o.stop(t+d+.02)}
-BARK.PROFESSORA=['Atenção à explicação!','Isso vai cair na prova!','Silêncio na sala!'];BARK.CORRETOR=['Postura correta!','Alinhe a guarda!','Coluna reta!'];BARK.CASCA=['Cuidado com o chão!','Escorregou!','Foi uma jogada de mestre!'];BARK.O=['A tempestade chegou!','Mudança brusca no tempo!','Alerta climático!'];BARK.CARA=['Olha a jogada!','Tava tudo planejado!','Xeque-mate!'];
 let VS=[];const lv=()=>{try{VS=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang))}catch(e){}};lv();try{speechSynthesis.onvoiceschanged=lv}catch(e){}
 function say(t,c,an){if(!VO||!window.speechSynthesis||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[“”"]/g,''));u.lang='pt-BR';const v=VS[(an?0:c.vi)%(VS.length||1)];if(v)u.voice=v;u.pitch=an?.5:c.sp;u.rate=an?.95:c.sr;speechSynthesis.speak(u)}catch(e){}}
 let lf=null,lm='';const _SU=window.SUPER;window.SUPER=function(f,o){lf=f;return _SU(f,o)};
@@ -1419,6 +1418,7 @@ const BARK={
  CELESTIN:['Precisão total.','Tudo calculado!','Hora da receita!'],FERNANDO:['É tudo ou nada!','Aposta ganha!','Pode pagar!'],
  JOHN:['Resultado previsto.','Erro de cálculo!','Xeque-mate!'],MAURO:['A tecnologia venceu!','Sistema ativado!','Sem chance!']
 };
+BARK.PROFESSORA=['Atenção à explicação!','Isso vai cair na prova!','Silêncio na sala!'];BARK.CORRETOR=['Postura correta!','Alinhe a guarda!','Coluna reta!'];BARK.CASCA=['Cuidado com o chão!','Escorregou!','Foi uma jogada de mestre!'];BARK.O=['A tempestade chegou!','Mudança brusca no tempo!','Alerta climático!'];BARK.CARA=['Olha a jogada!','Tava tudo planejado!','Xeque-mate!'];
 const barkAt={};
 const _st=start;start=function(f,t){quiet=1;_st(f,t);quiet=0;if(ok()){const n=nm(f);SX.w(CT[n],t=='k'||t=='w'||t=='ak');if('shukw'.includes(t)&&(t!='k'||rn()<.5)||t=='p'&&rn()<.3)vx(f,'a');
  if(t!='b'&&t!='u'&&t!='s'&&(!barkAt[n]||performance.now()-barkAt[n]>4200)&&rn()<.24){barkAt[n]=performance.now();const lines=BARK[n]||[];if(lines.length)say(lines[(rn()*lines.length)|0],CT[n])}}};
@@ -1450,7 +1450,7 @@ function mine(f){const sd=f._sd;if(f.ko||f.fxo||f.en!=null||f.win||st=='menu'){i
  else{if(sd)sd.visible=false;if(f.at>0&&f.stun<=0){const a=A[f.ty];if(!a)return;const y=f.ty,cf=y=='p'||y=='ap'?c.ap:y=='k'||y=='ak'||y=='w'?c.ak:0;if(cf){const pr=Math.min(1,1-f.at/(a.d/f.ch.as));app(f,cf,Math.sin(pr*Math.PI),pr)}}}}
 const _sF=setF;setF=function(a,b){F.forEach(f=>f._sd&&S.remove(f._sd));_sF(a,b)};
 // ---------- ficha dos lutadores no menu + nome/voz na entrada ----------
-const fh=document.createElement('div');fh.className='pn';fh.innerHTML='<div class="lb">Fichas dos lutadores</div><div id="fhb" style="display:flex;gap:10px;width:100%;font:12px/1.5 system-ui,sans-serif;text-align:left;color:#cfe0f0"></div>';$('r2').parentNode.after(fh);
+const fh=document.createElement('div');fh.className='pn';fh.innerHTML='<div class="lb">Fichas dos lutadores</div><div id="fhb" style="display:flex;gap:10px;width:100%;font:12px/1.5 system-ui,sans-serif;text-align:left;color:#cfe0f0"></div>';fh.style.gridColumn='1 / -1';fh.style.gridRow='7';$('r2').parentNode.after(fh);
 function fich(){$('fhb').innerHTML=[0,1].map(k=>{const c=CH[sel[k]],t=CT[nm({ch:c})];return`<div style="flex:1;min-width:0;border-left:3px solid #${c.col.toString(16).padStart(6,'0')};padding-left:8px"><b style="color:#ffc21a">${c.n} · ${c.st}</b><br>${t.d.map((x,i)=>['★ ','👊 ','🦶 ','🛡 '][i]+x).join('<br>')}</div>`}).join('')}
 fich();['r1','r2'].forEach(id=>$(id).addEventListener('click',()=>setTimeout(fich,0)));
 const nc=$('nc');new MutationObserver(()=>{const k=parseInt(nc.dataset.z);if(isNaN(k)||!F[k]||nc.querySelector('.tr'))return;const f=F[k],t=CT[nm(f)],q=nc.querySelector('q'),e=document.createElement('small');e.className='tr';e.style.cssText='display:block;font:700 12px system-ui,sans-serif;color:#ffc21a;letter-spacing:.06em;margin-top:6px;max-width:300px';e.textContent='★ '+t.d[0];nc.appendChild(e);setTimeout(()=>{if(st=='cine'){vx(f,'a');say(q?q.textContent:f.ch.n,t)}},700)}).observe(nc,{childList:true});
@@ -1688,6 +1688,10 @@ window.FATX=async function(w,l){
 })();
 </script>
 
+<script>
+// pré-compila os shaders assim que a luta é montada, para não compilar no meio da ação
+(()=>{const w=fn=>function(){const r=fn.apply(this,arguments);try{R.compile(S,cam)}catch(e){}return r};try{startCine=w(startCine)}catch(e){}})();
+</script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 
 <script>
