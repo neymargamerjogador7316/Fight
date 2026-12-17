@@ -280,9 +280,9 @@ function runCine(dt,host){ct+=dt;F.forEach((f,k)=>cineFx(f,k,ct-k*2.4-.2));
  if(ct>5.6&&host)beginRound()}
 // IA
 function cpu(f,o,dt){
- if(SUB=='train')return{l:0,r:0,u:0,b:0,p:0,k:0,s:0};
+ if(window.__SUB&&__SUB()=='train')return{l:0,r:0,u:0,b:0,p:0,k:0,s:0};
  ai.t-=dt;const d=Math.abs(o.x-f.x),dir=o.x>f.x?1:-1;
- const skill=cl(.58+(DIF||0)*.18, .55, .96),react=skill>.8?.085:.14;
+ const skill=Math.min(.96,Math.max(.55,.58+((window.__DIF&&__DIF())||0)*.18)),react=skill>.8?.085:.14;
  if(ai.t<=0){ai.t=react+Math.random()*(.12+(1-skill)*.18);
   const a={l:0,r:0,u:0,b:0,p:0,k:0,s:0},r=Math.random();
   // Reage a ataques previsíveis e procura contra-atacar após defender.
@@ -396,6 +396,7 @@ requestAnimationFrame(loop);
 <script>
 (function(){
 let SUB='',TI=0,TW=[],MD={},DIF=0,REC=[],RECON=0,PLAY=0,PI=0,SHB=0,FIN=0,H=[],BR=0,brutal=0,vt=0,mt2=0,cyc=-1;
+window.__SUB=()=>SUB;window.__DIF=()=>DIF;
 let SV={u:{fat:1,bru:1},eq:''};
 const tst=t=>{msg(t);setTimeout(()=>{if($('msg').textContent==t&&st=='fight')msg('')},800)};
 function dmg(v,d,dir,s2){if(v.ko||st!='fight')return;v.hp-=d;v.stun=s2||.4;v.at=0;v.kv=dir*5;v.vy=6;burst(v.x,v.y+1.6,0xff8a1a,16,6);beep(100,.15,'sawtooth',.12);sh=.5;if(v.hp<=0){v.hp=0;v.ko=1;slow=1.2;burst(v.x,v.y+1.5,0xffffff,26,8)}}
