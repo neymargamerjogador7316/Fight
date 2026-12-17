@@ -1714,54 +1714,62 @@ window.FATX=async function(w,l){
 })();
 </script>
 <script>
-// CORPOS ANATÔMICOS: substitui bolinhas/cilindros por corpo musculoso (referência: base mesh masculina em A-pose)
+// CORPOS ANATÔMICOS v2 (referência: base mesh masculina): torso nu definido, bermuda, mãos e pés detalhados
 (function(){
 const LQ=!!(matchMedia&&matchMedia('(pointer:coarse)').matches),N=LQ?24:40,G={};
 const mat=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:0,side:2});
-const sph=r=>G[r]||(G[r]=new THREE.SphereGeometry(r,LQ?16:28,LQ?12:20));
+const sph=r=>G[r]||(G[r]=new THREE.SphereGeometry(r,LQ?14:24,LQ?10:16));
 function loft(s){const p=[],ix=[];
- s.forEach(a=>{for(let j=0;j<N;j++){const t=j/N*6.2832,c=Math.cos(t),d=Math.sin(t),e=2/(a.e||2.4);p.push(Math.sign(c)*Math.pow(Math.abs(c),e)*a.rx,a.y,(a.cz||0)+Math.sign(d)*Math.pow(Math.abs(d),e)*a.rz)}});
+ s.forEach(a=>{for(let j=0;j<N;j++){const t=j/N*6.2832,c=Math.cos(t),d=Math.sin(t),e=2/2.4;p.push(Math.sign(c)*Math.pow(Math.abs(c),e)*a[1],a[0],Math.sign(d)*Math.pow(Math.abs(d),e)*a[2])}});
  for(let i=0;i<s.length-1;i++)for(let j=0;j<N;j++){const a=i*N+j,b=i*N+(j+1)%N;ix.push(a,a+N,b,b,a+N,b+N)}
- [0,s.length-1].forEach(k=>{const m=p.length/3;p.push(0,s[k].y,s[k].cz||0);for(let j=0;j<N;j++)ix.push(m,k*N+j,k*N+(j+1)%N)});
+ [0,s.length-1].forEach(k=>{const m=p.length/3;p.push(0,s[k][0],0);for(let j=0;j<N;j++)ix.push(m,k*N+j,k*N+(j+1)%N)});
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return g}
 const lathe=pr=>new THREE.LatheGeometry(new THREE.SplineCurve(pr.map(a=>new THREE.Vector2(a[0],a[1]))).getPoints(20),N);
-const TORSO=loft([[-.46,.37,.26],[-.25,.38,.27],[0,.45,.31],[.25,.52,.34],[.45,.53,.31],[.58,.42,.24],[.66,.2,.16]].map(a=>({y:a[0],rx:a[1],rz:a[2]})));
-const HIPS=loft([[-.9,.38,.27],[-.72,.43,.29],[-.52,.41,.28],[-.38,.38,.26]].map(a=>({y:a[0],rx:a[1],rz:a[2]})));
-const ARM=lathe([[.2,0],[.17,-.14],[.14,-.32],[.11,-.46]]),SLV=lathe([[.21,0],[.19,-.1],[.17,-.22]]),FORE=lathe([[.115,0],[.125,-.1],[.1,-.25],[.065,-.42]]);
-const THIGH=lathe([[.25,0],[.235,-.14],[.19,-.32],[.15,-.5]]),SHIN=lathe([[.15,0],[.155,-.1],[.115,-.28],[.075,-.43]]);
-const _mk=mk;mk=function(i){const f=_mk(i),c=f.ch,tq=f.tq,hd=f.hd,sk=c.sk,lg=c.sock||c.pa;
+const TORSO=loft([[-.5,.36,.24],[-.3,.37,.25],[-.05,.41,.28],[.2,.48,.31],[.42,.54,.31],[.58,.45,.25],[.66,.2,.16]]);
+const HIPS=loft([[-.9,.38,.27],[-.72,.43,.29],[-.52,.41,.28],[-.36,.38,.26]]);
+const ARM=lathe([[.19,0],[.165,-.12],[.14,-.3],[.105,-.46]]),FORE=lathe([[.115,0],[.125,-.1],[.1,-.25],[.065,-.42]]);
+const THIGH=lathe([[.24,0],[.235,-.12],[.2,-.3],[.14,-.5]]),SHORT=lathe([[.265,0],[.25,-.15],[.225,-.3]]),SHIN=lathe([[.14,0],[.15,-.1],[.11,-.26],[.07,-.43]]);
+const _mk=mk;mk=function(i){const f=_mk(i),c=f.ch,tq=f.tq,hd=f.hd,sk=c.sk;
  const hid=new Set([sk,c.sh,c.pa,c.sock,0x15151a,0xd4a82a,0xe6e6e6,0xf4f4f4,0xdddddd,0xf2f2f2].filter(x=>x!=null));
  const geo=m=>/Sphere|Cylinder|Box/.test(m.geometry.type),col=m=>m.material.color.getHex();
  const kill=(o,fn)=>[...o.children].forEach(m=>{if(m.isMesh&&!m.isInstancedMesh&&geo(m)&&fn(m))m.visible=false});
  kill(tq,m=>hid.has(col(m)));kill(hd,m=>col(m)==sk);
- const S1=mat(sk,.5),T1=mat(c.sh,.85),P1=mat(c.pa,.85),L1=mat(lg,.85),B1=mat(0x15151a,.6);
+ const S1=mat(sk,.5),D1=mat(new THREE.Color(sk).multiplyScalar(.7).getHex(),.6),T1=mat(c.sh,.8),P1=mat(c.pa,.85);
  const A=(g,m,p,x,y,z,sx,sy,sz)=>{const o=new THREE.Mesh(g,m);o.position.set(x||0,y||0,z||0);o.scale.set(sx||1,sy||1,sz||1);o.castShadow=true;p.add(o);return o};
  const T=new THREE.Group();tq.add(T);f.ch2=T;
- A(TORSO,T1,T);A(HIPS,P1,T);A(new THREE.CylinderGeometry(.14,.17,.34,20),S1,T,0,.72,0);
- [-1,1].forEach(s=>{A(sph(.2),T1,T,s*.2,.24,.26,1.1,.85,.6);A(sph(.23),T1,T,s*.62,.7,0,1,1.05,1);A(sph(.18),T1,T,s*.2,.6,-.04,1.6,.5,.9)});
- // cabeça: crânio, mandíbula, queixo, nariz, sobrancelha, orelhas
+ A(TORSO,S1,T);A(HIPS,P1,T);A(new THREE.CylinderGeometry(.395,.395,.07,N),T1,T,0,-.4,0,1,1,.66);
+ A(new THREE.CylinderGeometry(.13,.17,.4,20),S1,T,0,.74,0);
+ [-1,1].forEach(s=>{
+  A(sph(.22),S1,T,s*.22,.3,.26,1.15,.8,.55);A(sph(.022),D1,T,s*.22,.27,.385);            // peitoral e mamilo
+  [.12,-.02,-.16].forEach(y=>A(sph(.085),S1,T,s*.088,y,.285,1.1,.8,.5));                    // abdômen
+  A(sph(.12),S1,T,s*.33,-.05,.15,.6,1.8,.7);A(sph(.18),S1,T,s*.22,.62,-.02,1.8,.5,.9);      // oblíquo e trapézio
+  A(new THREE.CylinderGeometry(.022,.022,.32,8),S1,T,s*.14,.56,.2).rotation.z=s*1.4;         // clavícula
+  A(sph(.2),S1,T,s*.6,.68,0,1,1.15,1)});                                                      // deltoide
+ A(sph(.025),D1,T,0,-.3,.255,1,1.4,.5);
+ // cabeça menor e mais realista
+ hd.scale.setScalar(.8);
  A(sph(.36),S1,hd,0,0,0,.88,1.08,.98);A(sph(.22),S1,hd,0,-.17,.1,1.15,.9,1);A(sph(.09),S1,hd,0,-.33,.2,1.1,.8,1);
  A(sph(.06),S1,hd,0,-.06,.35,.8,1.4,1.2);A(sph(.1),S1,hd,0,.1,.3,2.6,.35,.7);
  [-1,1].forEach(s=>A(sph(.07),S1,hd,s*.33,-.02,0,.4,1,.8));
  [[f.aR,1],[f.aL,-1]].forEach(([a,s])=>{kill(a,m=>geo(m)&&(m.geometry.type!='BoxGeometry'||hid.has(col(m))));
   const E=new THREE.Group();E.position.y=-.46;
-  [...a.children].forEach(k=>{if(k.visible&&!k.userData.n){E.add(k);k.position.y+=.46}});
-  A(ARM,S1,a);A(SLV,T1,a);A(sph(.115),S1,a,0,-.46,0);a.add(E);
-  A(FORE,S1,E);A(sph(.1),S1,E,0,-.5,.02,1.1,1.2,1.2);A(sph(.045),S1,E,s*.09,-.45,.09,.8,1.5,.8);
+  [...a.children].forEach(k=>{if(k.visible){E.add(k);k.position.y+=.46}});
+  A(ARM,S1,a);A(sph(.1),S1,a,0,-.2,.07,1,1.8,1);A(sph(.1),S1,a,0,-.2,-.07,1,1.9,1);A(sph(.115),S1,a,0,-.46,0);a.add(E);
+  A(FORE,S1,E);A(new THREE.CylinderGeometry(.085,.09,.14,16),T1,E,0,-.4,0);                   // faixa de punho
+  A(sph(.095),S1,E,0,-.5,.02,1.05,1.1,1.1);[-.06,-.02,.02,.06].forEach(x=>A(sph(.032),S1,E,x,-.56,.08));A(sph(.032),S1,E,s*.09,-.47,.08);
   s>0?f.eR=E:f.eL=E});
  [[f.lR,1],[f.lL,-1]].forEach(([l,s])=>{kill(l,m=>geo(m));
-  const K=new THREE.Group();K.position.y=-.5;A(THIGH,P1,l);A(sph(.15),P1,l,0,-.5,0);l.add(K);
-  A(SHIN,L1,K);A(sph(.115),B1,K,0,-.47,.14,1.3,.85,2.5);
+  const K=new THREE.Group();K.position.y=-.5;A(THIGH,S1,l);A(SHORT,P1,l);A(sph(.15),S1,l,0,-.22,.06,.9,2.2,.9);A(sph(.09),S1,l,-s*.09,-.38,.1,.8,1.8,.9);A(sph(.07),S1,l,0,-.5,.1);l.add(K);
+  A(SHIN,S1,K);A(sph(.11),S1,K,0,-.14,-.06,1,2,1);A(sph(.075),S1,K,0,-.43,0);
+  A(sph(.1),S1,K,0,-.47,.11,1,.7,2.2);[-2,-1,0,1,2].forEach(j=>A(sph(j==-s*2?.036:.028),S1,K,j*.04,-.5,.33));
   s>0?f.kR=K:f.kL=K});
  return f};
-// animação: cotovelos, joelhos e respiração por cima das poses existentes
 const _pose=pose,E_=new Set(['p','ap','h','u','rj','dg']),L_=new Set(['k','w','ak','vk']);
 pose=function(f,tt,dt){_pose(f,tt,dt);if(!f.eR)return;
  const at=f.at>0&&f.stun<=0,k=1-Math.exp(-(dt||.016)*26);f._el=f._el||[0,0,0,0];
  [[f.aR,f.eR],[f.aL,f.eL]].forEach(([a,e],j)=>{const g=Math.min(1,Math.max(0,-a.rotation.x/1.55)),t=at&&j==0&&E_.has(f.ty)?.1:.2+.7*g;f._el[j]+=(t-f._el[j])*k;e.rotation.x=-f._el[j]});
  [[f.lR,f.kR],[f.lL,f.kL]].forEach(([l,kn],j)=>{const r=l.rotation.x,t=at&&j==0&&L_.has(f.ty)?.08:.14+(r<0?-r*.55:r*.8);f._el[2+j]+=(t-f._el[2+j])*k;kn.rotation.x=f._el[2+j]});
  const s=Math.sin(tt*2.6+f.i);f.ch2.scale.set(1+s*.008,1+s*.014,1+s*.02)};
-// recria as miniaturas do menu com o novo corpo
 try{const R2=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R2.setSize(128,164);const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xdbe8ff,0x40384a,1));const d2=new THREE.DirectionalLight(0xfff0d8,1);d2.position.set(3,6,6);sc.add(d2);
  const cm=new THREE.PerspectiveCamera(30,128/164,.1,50);cm.position.set(0,1.75,8.2);cm.lookAt(0,1.7,0);
  CH.forEach((c,i)=>{const f=mk(i);S.remove(f.g,f.pm);sc.add(f.g);pose(f,0,.016);f.g.rotation.set(0,.55,0);R2.render(sc,cm);const u=R2.domElement.toDataURL();
