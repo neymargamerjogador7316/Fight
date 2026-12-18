@@ -393,7 +393,7 @@ requestAnimationFrame(loop);
 </script>
 <script>
 (function(){
-let SUB='',TI=0,TW=[],MD={},DIF=0,REC=[],RECON=0,PLAY=0,PI=0,SHB=0,FIN=0,H=[],BR=0,brutal=0,vt=0,mt2=0,cyc=-1;
+let SUB='',TI=0,TW=[],MD={},DIF=0,REC=[],RECON=0,PLAY=0,PI=0,SHB=0,FIN=0,H=[],BR=0,brutal=0,vt=0,mt2=0,cyc=-1,DUM=0,DJ=0,INF=1,TN=0,TD=0,TB=0,TT=0,TL=0,CONT=0,RUN=null,CHD=null;
 window.__SUB=()=>SUB;window.__DIF=()=>DIF;
 let SV={u:{fat:1,bru:1},eq:''};
 const tst=t=>{msg(t);setTimeout(()=>{if($('msg').textContent==t&&st=='fight')msg('')},800)};
@@ -423,7 +423,7 @@ const _hit=hit;hit=function(a,v,s){const bl=v.blk&&v.face==-a.face;if(a.bd)s={..
  BR=mode!=3&&SUB!='train'&&a===F[0]&&SV.u.bru&&a.w>=1&&(s.lau||s.big)&&!bl;
  _hit(a,v,s);if(!bl&&!v.ko&&v.y>.05)v.vy=Math.max(v.vy,5.5);
  if(BR&&v.ko){brutal=1;v.g.scale.setScalar(.001);burst(v.x,v.y+1.5,0xff2020,70,10);sh=1;msg('BRUTALITY')}BR=0};
-const _cpu=cpu;cpu=function(f,o,dt){if(SUB=='train'){if(PLAY&&REC.length){const r=REC[PI++%REC.length];return{...r,l:r.r,r:r.l}}return{l:0,r:0,u:0,b:0,p:0,k:0,s:0}}return _cpu(f,o,dt*(1+DIF*.5))};
+const _cpu=cpu;cpu=function(f,o,dt){if(SUB=='train'){if(PLAY&&REC.length){const r=REC[PI++%REC.length];return{...r,l:r.r,r:r.l}}if(DUM==3)return _cpu(f,o,dt);const Z={l:0,r:0,u:0,b:0,p:0,k:0,s:0};if(DUM==1)Z.b=1;else if(DUM==2){DJ-=dt;if(DJ<=0)DJ=1.3;Z.u=DJ>1.15?1:0}return Z}return _cpu(f,o,dt*(1+DIF*.5))};
 const _rr=resetRound;resetRound=function(){_rr();BAR.on=1;BAR.x=0;BAR.vx=0;BAR.rt=0;vt=0;brutal=0;MT.forEach(m=>{m.v=0;m.m.visible=false});F.forEach(f=>f.enh=0)};
 const _sf=setF;setF=function(a,b){CH.forEach(c=>{c.s0=c.s0||c.sh;c.sh=c.s0});const k={sk1:0x1fae6b,sk2:0xe0b020}[SV.eq];if(k&&a!=b)CH[a].sh=k;_sf(a,b)};
 // finalizações
@@ -448,33 +448,100 @@ endRound=async function(why){if(st=='end'||st=='fin'||st=='menu')return;const m=
   if(F[0].w>=2&&!brutal){await finish(m);if(m!=mid)return}brutal=0;msg('FIM!');await wait(1200);if(m!=mid)return;over(F[0].w>=2);return}
  round++;beginRound()};
 // torres e modos
-const OT=()=>[0,1,2,3,4].filter(c=>c!=sel[0]),STX=['Capítulo 1 — O torneio proibido abre sob a cidade. Você foi convidado. Recusar não é uma opção.','Capítulo 2 — Um rival antigo bloqueia a passagem: "Só um de nós sai daqui de pé."','Capítulo 3 — Rumores falam de um imperador que colecionou almas de campeões.','Capítulo 4 — O guardião do portão acorda. Seus punhos racham o chão.','Capítulo Final — O Imperador Vazio te espera. Acabe com isso.'];
-function tower(k){SUB=k;TI=0;mode=1;const o=OT();
- TW=k=='chal'?[{c:o[0],d:.7,m:{met:1}},{c:o[1],d:.95,m:{poi:1}},{c:o[2],d:1.2,m:{inv:1}},{c:o[0],d:1.55,m:{met:1,poi:1,inv:1},hx:1.65,bd:1.15,nm:'MESTRE DO CAOS'}]
- :[{c:o[0],d:.15},{c:o[1],d:.5},{c:o[2],d:.9},{c:o[0],d:1.35,hx:1.8,bd:1.18,nm:'GOROTH · SUB-CHEFE'},{c:o[1],d:1.9,hx:2.35,bd:1.35,nm:'IMPERADOR VAZIO · CHEFE'}];
- if(k=='story')TW.forEach((t,j)=>t.tx=STX[j]);fight()}
-function story(t){return new Promise(r=>{const e=$('dlg');e.style.display='flex';e.innerHTML=`<p>${t}</p><button>LUTAR</button>`;e.lastChild.onclick=()=>{e.style.display='none';r()}})}
-async function fight(){const t=TW[TI];DIF=t.d;MD=t.m||{};sel[1]=t.c;if(t.tx)await story(t.tx);startMatch(1);const b=F[1];if(t.hx)b.mx=b.hp=Math.round(b.mx*t.hx);b.bd=t.bd||1;$('n2').textContent=t.nm||CH[t.c].n;
- $('rm').textContent=Object.keys(MD).length?'Modificadores: '+[MD.met&&'☄ Meteoros',MD.poi&&'☠ Veneno',MD.inv&&'⇄ Controles invertidos'].filter(Boolean).join(' · '):'Luta '+(TI+1)+'/'+TW.length;hud()}
-function over(win){$('cb').style.display='none';const done=()=>{msg('');$('rm').textContent='';$('menu').style.display='flex';st='menu';SUB='';DIF=0;MD={};setF(sel[0],sel[1]);resetRound();kb()};
- if(SUB&&win){TI++;if(TI<TW.length){fight();return}msg('TORRE COMPLETA!');setTimeout(done,2600);return}
- if(SUB){msg('FIM DE JOGO');setTimeout(done,2200);return}done()}
+// ===== torres e modos (v8) =====
+const MS=(()=>{const d={arc:{},story:{},chal:{}};try{const s=JSON.parse(localStorage.getItem('fia-modos')||'{}');for(const k in d)Object.assign(d[k],s[k]||{})}catch(e){}return d})();
+const msave=()=>{try{localStorage.setItem('fia-modos',JSON.stringify(MS))}catch(e){}};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const OTA=()=>CH.map((c,i)=>i).filter(i=>i!=sel[0]);
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const ask=(t,bs)=>new Promise(r=>{const e=$('dlg');e.style.display='flex';e.innerHTML='<p>'+t+'</p>';const row=document.createElement('div');row.className='row';bs.forEach((x,i)=>{const b=document.createElement('button');if(i)b.className='alt';b.textContent=x;b.onclick=()=>{e.style.display='none';r(i)};row.appendChild(b)});e.appendChild(row)});
+function story(t){return ask(t,['LUTAR'])}
+function mkArc(){const o=shuf(OTA()),O=i=>o[i%o.length];return[{c:O(0),d:.15},{c:O(1),d:.4},{c:O(2),d:.7},{c:O(3),d:1},{c:O(4),d:1.3},
+ {c:O(0),d:1.6,hx:1.8,bd:1.18,nm:'GOROTH · SUB-CHEFE'},{c:O(1),d:1.95,hx:2.35,bd:1.35,nm:'IMPERADOR VAZIO · CHEFE'}]}
+function mkStory(){const o=shuf(OTA()),O=i=>o[i%o.length],N=i=>CH[O(i)].n,m=CH[sel[0]].n;return[
+ {c:O(0),d:.15,tx:`Capítulo 1 — O torneio proibido abre sob a cidade. ${m} recebeu o convite, e recusar não é uma opção. Na porta, ${N(0)} testa quem merece entrar.`},
+ {c:O(1),d:.5,tx:`Capítulo 2 — ${N(1)}, um rival antigo, bloqueia a passagem: "Só um de nós sai daqui de pé."`},
+ {c:O(2),d:.85,tx:`Capítulo 3 — Rumores falam de um imperador que colecionou almas de campeões. ${N(2)} jura que ele existe, e que você é só mais uma alma.`},
+ {c:O(3),d:1.15,tx:`Capítulo 4 — Nos subterrâneos, ${N(3)} é a última barreira antes do portão. Quem chegou até aqui não volta atrás.`},
+ {c:O(0),d:1.5,hx:1.8,bd:1.18,nm:'GOROTH · SUB-CHEFE',tx:'Capítulo 5 — O guardião do portão acorda. Seus punhos racham o chão.'},
+ {c:O(1),d:1.9,hx:2.35,bd:1.35,nm:'IMPERADOR VAZIO · CHEFE',tx:`Capítulo Final — O Imperador Vazio te espera. ${m}, acabe com isso.`}]}
+const CHL=[
+ {id:'met',nm:'Chuva de meteoros',ds:'Meteoros caem durante toda a luta.',d:.9,m:{met:1}},
+ {id:'poi',nm:'Névoa tóxica',ds:'Os dois perdem vida o tempo todo. Seja agressivo!',d:1,m:{poi:1}},
+ {id:'inv',nm:'Controles invertidos',ds:'Esquerda é direita. Boa sorte.',d:1.05,m:{inv:1}},
+ {id:'gl',nm:'Vidro',ds:'Todos com 35% da vida: um erro e acabou.',d:1.2,m:{gl:1}},
+ {id:'reg',nm:'Regenerador',ds:'O rival recupera vida sozinho. Não dê trégua.',d:1,m:{reg:1}},
+ {id:'fur',nm:'Fúria',ds:'O rival bate 50% mais forte e é mais agressivo.',d:1.45,bd:1.5},
+ {id:'gig',nm:'Gigante',ds:'Rival com o dobro de vida.',d:1.1,hx:2.1,bd:1.1},
+ {id:'cao',nm:'Mestre do Caos',ds:'Meteoros, veneno e controles invertidos, contra o chefe.',d:1.55,m:{met:1,poi:1,inv:1},hx:1.65,bd:1.15,nm2:'MESTRE DO CAOS'}];
+async function tower(k){SUB=k;TI=0;mode=1;CHD=null;const me=CH[sel[0]].n;
+ if(k=='story'){const p=MS.story[sel[0]]|0;let from=0;
+  if(p>0&&p<6){const a=await ask(`<b>${me}</b>: você parou no capítulo ${p+1} de 6. Continuar a história?`,['CONTINUAR · CAP. '+(p+1),'NOVO JOGO']);if(a==0)from=p}
+  TW=mkStory();TI=from;CONT=3}
+ else{const b=MS.arc.best,r=MS.arc.reach|0;const a=await ask(`<b>TORRE CLÁSSICA</b><br>7 lutas, com dois chefes no final. Você tem 2 continues.<br><small>${b?'Melhor tempo: '+fmt(b)+' · ':''}Maior alcance: luta ${r}/7${MS.arc.clears?' · Torres completas: '+MS.arc.clears:''}</small>`,['COMEÇAR','VOLTAR']);
+  if(a==1){SUB='';return}TW=mkArc();CONT=2}
+ RUN={t0:performance.now(),cu:0};fight()}
+function chal(c){SUB='chal';mode=1;CHD=c;const o=shuf(OTA());TW=[{c:o[0],d:c.d,m:c.m,hx:c.hx,bd:c.bd,nm:c.nm2,ds:c.ds,ti:c.nm}];TI=0;CONT=0;RUN={t0:performance.now(),cu:0};fight()}
+function menuChal(){const e=$('dlg');e.style.display='flex';e.innerHTML='<h2 style="margin:0;color:var(--y)">DESAFIOS</h2>';
+ const g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;width:min(780px,100%)';
+ CHL.forEach(c=>{const b=document.createElement('button');b.className='alt';b.style.cssText='font-size:14px;padding:8px 10px';const s=MS.chal[c.id]|0;
+  b.innerHTML=`<b>${c.nm}</b><br><small style="font:12px system-ui;opacity:.85">${c.ds}</small><br><span style="color:#ffc21a;letter-spacing:.15em">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`;b.onclick=()=>{e.style.display='none';chal(c)};g.appendChild(b)});
+ e.appendChild(g);const v=document.createElement('button');v.textContent='VOLTAR';v.onclick=()=>{e.style.display='none'};e.appendChild(v)}
+async function fight(){const t=TW[TI];DIF=t.d;MD=t.m||{};sel[1]=t.c;if(t.tx)await story(t.tx);startMatch(1);const b=F[1];
+ if(t.hx)b.mx=b.hp=Math.round(b.mx*t.hx);b.bd=t.bd||1;if(MD.gl)F.forEach(f=>{f.mx=f.hp=Math.round(f.mx*.35)});
+ $('n2').textContent=t.nm||CH[t.c].n;
+ const mods=[MD.met&&'☄ Meteoros',MD.poi&&'☠ Veneno',MD.inv&&'⇄ Controles invertidos',MD.gl&&'◇ Vidro',MD.reg&&'♻ Rival regenera'].filter(Boolean);
+ $('rm').textContent=SUB=='chal'?(t.ti||'Desafio')+(mods.length?' · '+mods.join(' · '):t.ds?' · '+t.ds:''):(SUB=='story'?'História':'Torre')+' · Luta '+(TI+1)+'/'+TW.length+(CONT>0?' · Continues: '+CONT:'');hud()}
+async function over(win){$('cb').style.display='none';const m=mid;
+ const done=()=>{msg('');$('rm').textContent='';$('menu').style.display='flex';st='menu';SUB='';DIF=0;MD={};setF(sel[0],sel[1]);resetRound();kb()};
+ if(SUB=='chal'){const c=CHD;
+  if(win){const hp=F[0].hp/F[0].mx,w1=F[1].w,s=(w1==0&&hp>=.5)?3:(w1==0||hp>=.5)?2:1,old=MS.chal[c.id]|0;if(s>old){MS.chal[c.id]=s;msave()}
+   msg('DESAFIO COMPLETO! '+'★'.repeat(s)+'☆'.repeat(3-s));await wait(2400);if(m!=mid)return;
+   const a=await ask(`<b>${c.nm}</b>: ${s} de 3 estrelas${s>old?' (novo recorde!)':''}.<br><small>3★: vença sem perder round e com mais de 50% de vida no fim.</small>`,['OUTROS DESAFIOS','MENU']);done();if(a==0)menuChal();return}
+  msg('DERROTA');await wait(1500);if(m!=mid)return;const a=await ask(`Você caiu em <b>${c.nm}</b>.`,['TENTAR DE NOVO','OUTROS DESAFIOS','MENU']);
+  if(a==0){fight();return}done();if(a==1)menuChal();return}
+ if(SUB=='story'||SUB=='arc'){
+  if(win){TI++;if(TI<TW.length){if(SUB=='story'){MS.story[sel[0]]=TI;msave()}else{MS.arc.reach=Math.max(MS.arc.reach|0,TI);msave()}fight();return}
+   const secs=Math.round((performance.now()-RUN.t0)/1000);
+   if(SUB=='story'){MS.story[sel[0]]=0;MS.story.d=MS.story.d||{};MS.story.d[sel[0]]=1;msave();msg('HISTÓRIA COMPLETA!');await wait(2200);if(m!=mid)return;
+    await ask(`Epílogo — o Imperador Vazio cai e o torneio proibido desmorona. <b>${CH[sel[0]].n}</b> volta para casa como lenda.<br><small>Tempo: ${fmt(secs)} · continues usados: ${RUN.cu}</small>`,['FIM'])}
+   else{const old=MS.arc.best,nb=!old||secs<old;if(nb)MS.arc.best=secs;MS.arc.clears=(MS.arc.clears|0)+1;MS.arc.reach=7;msave();msg('TORRE COMPLETA!');await wait(2200);if(m!=mid)return;
+    await ask(`Torre completa em <b>${fmt(secs)}</b>${nb?' (novo recorde!)':' (recorde: '+fmt(old)+')'}<br><small>Continues usados: ${RUN.cu}</small>`,['MENU'])}
+   done();return}
+  msg('DERROTA');await wait(1500);if(m!=mid)return;
+  if(SUB=='arc'){MS.arc.reach=Math.max(MS.arc.reach|0,TI);msave()}
+  if(CONT>0){const a=await ask(`Derrota na luta ${TI+1} de ${TW.length}. Usar um continue? (restam ${CONT})`,['CONTINUAR','DESISTIR']);if(a==0){CONT--;RUN.cu++;fight();return}}
+  else{msg('FIM DE JOGO');await wait(1800);if(m!=mid)return}
+  done();return}
+ done()}
+// treino: combo, dano e controles do boneco
+function trk(){const n=performance.now(),dt=Math.min(.1,(n-TL)/1000);TL=n;const d=F[1].mx-F[1].hp;
+ if(d>.05){TD+=d;TN++;TT=0}else TT+=dt;
+ const fc=$('fc');if(!fc)return;
+ if(TD>0&&TT>1.2){if(TD>TB)TB=TD;fc.textContent='Último combo: '+TN+(TN==1?' golpe':' golpes')+' · '+Math.round(TD)+' de dano · melhor: '+Math.round(TB);TD=0;TN=0}
+ else if(TD>0)fc.textContent='Combo: '+TN+(TN==1?' golpe':' golpes')+' · '+Math.round(TD)+' de dano'}
 // UI
 function kb(){}
 const mr=document.createElement('div');mr.className='row';mr.innerHTML='<button id="bh">HISTÓRIA</button><button id="ba" class="alt">TORRE CLÁSSICA</button><button id="bc" class="alt">DESAFIOS</button><button id="bt2" class="alt">TREINO</button>';$('st').before(mr);kb();
 const rs=()=>{SUB='';DIF=0;MD={}};$('b1').onclick=()=>{rs();startMatch(1)};$('b3').onclick=()=>{rs();goOnline()};
-$('bh').onclick=()=>tower('story');$('ba').onclick=()=>tower('arc');$('bc').onclick=()=>tower('chal');
-$('bt2').onclick=()=>{SUB='train';TW=[];DIF=0;MD={};REC=[];RECON=PLAY=0;sel[1]=(sel[0]+1)%CH.length;startMatch(1)};
-$('tr').onclick=()=>{RECON=!RECON;if(RECON){REC=[];PLAY=0}$('tr').textContent=RECON?'■ PARAR':'● GRAVAR'};$('ty').onclick=()=>{PLAY=!PLAY;PI=0;RECON=0;$('tr').textContent='● GRAVAR'};$('th').onclick=()=>SHB=!SHB;$('tg').oninput=e=>{JG=+e.target.value};
+$('bh').onclick=()=>tower('story');$('ba').onclick=()=>tower('arc');$('bc').onclick=menuChal;
+$('bt2').onclick=()=>{SUB='train';TW=[];DIF=0;MD={};REC=[];RECON=PLAY=0;DUM=0;TD=TN=TT=0;{const z=$('td');if(z)z.value=0}startMatch(1)};
+$('tr').onclick=()=>{RECON=!RECON;if(RECON){REC=[];PLAY=0}$('tr').textContent=RECON?'■ PARAR':'● GRAVAR'};$('ty').onclick=()=>{PLAY=!PLAY;PI=0;RECON=0;$('tr').textContent='● GRAVAR'};$('th').onclick=()=>SHB=!SHB;
+{const fc=document.createElement('div');fc.id='fc';fc.textContent='Combo: faça um combo no boneco';$('fd').after(fc);
+ const r=document.createElement('div');r.className='row';r.innerHTML='<select id="td" style="font:13px system-ui;padding:6px;border-radius:6px"><option value="0">Boneco: parado</option><option value="1">Boneco: defende</option><option value="2">Boneco: pula</option><option value="3">Boneco: CPU</option></select><button id="tz" class="alt">↺ POSIÇÃO</button><button id="ti2" class="alt">∞ BARRA: SIM</button>';$('tp').appendChild(r);
+ $('td').onchange=e=>{DUM=+e.target.value};
+ $('tz').onclick=()=>{F.forEach((f,i)=>{f.x=i?2.4:-2.4;f.y=0;f.vy=0;f.kv=0;f.at=0;f.stun=0;f.ko=0;f.face=i?-1:1;f.pj=null;f.cb=0});TD=TN=TT=0;fc.textContent='Combo: faça um combo no boneco'};
+ $('ti2').onclick=e=>{INF=!INF;e.target.textContent='∞ BARRA: '+(INF?'SIM':'NÃO')}}
+$('tg').oninput=e=>{JG=+e.target.value};
 const _q=quit;quit=function(){rs();FIN=0;st=st=='fin'?'menu':st;document.body.classList.remove('dark');['fn','xr','dlg'].forEach(x=>$(x).style.display='none');_q();kb()};$('pq').onclick=quit;
 {const b=document.createElement('div'),k='KeyT';b.className='bt';b.textContent='🤼';b.style.cssText='right:8px;bottom:4px';$('bt').appendChild(b);b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);K[k]=1;P[k]=1;b.classList.add('on')};b.onpointerup=b.onpointercancel=()=>{K[k]=0;b.classList.remove('on')}}
-$('help').innerHTML+='<br><b>Novo:</b> T agarrão · pega barril · foge do canto · bloqueio+⚡ = especial aprimorado (3 barras) · barra cheia + ⚡ = SUPER do personagem · após vencer: Fatality ←←↓F. Cancele soco/chute/forte em especial ao acertar.';
+$('help').innerHTML+='<br><b>Modos:</b> História (6 capítulos, progresso salvo por lutador, 3 continues) · Torre Clássica (7 lutas, 2 continues, recorde de tempo) · Desafios (8 regras especiais, até 3 estrelas) · Treino (boneco parado/defende/pula/CPU, combo e dano, ∞ barra).<br><b>Novo:</b> T agarrão · pega barril · foge do canto · bloqueio+⚡ = especial aprimorado (3 barras) · barra cheia + ⚡ = SUPER do personagem · após vencer: Fatality ←←↓F. Cancele soco/chute/forte em especial ao acertar.';
 // laço de arena/treino
 let lt=performance.now();(function tick(n){requestAnimationFrame(tick);const dt=Math.min((n-lt)/1000,.05);lt=n;
  $('tp').style.display=SUB=='train'&&st!='menu'?'flex':'none';F.forEach(f=>{if(f.cd>0)f.cd-=dt});
  BAR.m.visible=!!BAR.on&&st!='menu';BAR.m.position.x=BAR.x;
  if(mode!=3&&!paused&&dt>0&&st=='fight'&&fz<=0){
-  if(SUB=='train'){F.forEach((f,i)=>{f.hp=f.mx;if(i===1){f.stun=0;f.ko=0;f.at=0;f.blk=0}});F[0].mt=100;time=99}
+  if(SUB=='train'){trk();F.forEach((f,i)=>{f.hp=f.mx;if(i===1){f.stun=0;f.ko=0;f.at=0;f.blk=0}});if(INF)F[0].mt=100;time=99}
   if(!BAR.on){BAR.rt-=dt;if(BAR.rt<=0){BAR.on=1;BAR.x=(Math.random()-.5)*6;BAR.vx=0;BAR.o=null}}
   else{F.forEach(f=>{if(f.at>0&&!f.ob){const a=A[f.ty],dx=(BAR.x-f.x)*f.face;if(dx>-.2&&dx<a.rg*f.ch.sc&&f.y<.8){f.ob=1;BAR.vx=f.face*8;BAR.o=f;beep(150,.1)}}if(f.at<=0)f.ob=0});
    BAR.x+=BAR.vx*dt;BAR.vx*=Math.pow(.15,dt);if(Math.abs(BAR.x)>8.8){BAR.x=Math.sign(BAR.x)*8.8;BAR.vx*=-.5}
@@ -483,6 +550,7 @@ let lt=performance.now();(function tick(n){requestAnimationFrame(tick);const dt=
   VE.forEach(e=>{e.b.material.color.setHex(fire?0xff3010:warn?0xff9a20:0x442211);e.f.visible=fire;if(fire)F.forEach(f=>{if(!f.ko&&Math.abs(f.x-e.x)<.9&&f.y<1.5&&f.vh!==cy){f.vh=cy;dmg(f,10,Math.sign(f.x-e.x)||1,.5)}})});
   if(SUB=='chal'&&MD.met){mt2-=dt;if(mt2<=0){mt2=1.6;const m=MT.find(q=>!q.v);if(m){m.v=1;m.x=(F[0].x+F[1].x)/2+(Math.random()-.5)*6;m.y=10;m.m.visible=true}}}
   MT.forEach(m=>{if(!m.v)return;m.y-=15*dt;m.m.position.set(m.x,m.y,0);if(m.y<.5){m.v=0;m.m.visible=false;burst(m.x,.4,0xff6a1a,24,9);sh=.4;F.forEach(f=>{if(Math.abs(f.x-m.x)<1.1&&f.y<1.5)dmg(f,9,Math.sign(f.x-m.x)||1,.4)})}});
+  if(SUB=='chal'&&MD.reg&&!F[1].ko)F[1].hp=Math.min(F[1].mx,F[1].hp+F[1].mx*.03*dt);
   if(SUB=='chal'&&MD.poi)F.forEach(f=>{if(!f.ko){f.hp-=1.2*dt;if(f.hp<=0){f.hp=0;f.ko=1}if(Math.random()<.05)burst(f.x,f.y+1.5,0x5dff5d,1,1.5)}})}
  F.forEach((f,k)=>{const on=SHB&&SUB=='train'&&st!='menu',u=HU[k],h=HI[k];u.visible=!!on;if(on){u.position.set(f.x,f.y+1.5,0);u.scale.set(.9,3,.8)}
   const a=f.at>0&&A[f.ty];h.visible=!!(on&&a);if(on&&a){const rg=a.rg*f.ch.sc;h.position.set(f.x+f.face*rg/2,f.y+1.5,0);h.scale.set(rg,2.8,.8)}})})(performance.now());
@@ -1529,7 +1597,7 @@ bt('mm','🎵','8px',b=>{MU=!MU;b.style.opacity=MU?.8:.3});bt('vv','🗣','54px'
 (()=>{
 const ICE0={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]};
 async function getIce(){if(Array.isArray(window.ICE_SERVERS)&&window.ICE_SERVERS.length)return{iceServers:window.ICE_SERVERS};const M=window.METERED;if(M&&M.app&&M.key){try{const r=await fetch('https://'+M.app+'.metered.live/api/v1/turn/credentials?apiKey='+M.key);const j=await r.json();if(Array.isArray(j)&&j.length)return{iceServers:[{urls:'stun:stun.l.google.com:19302'},...j]}}catch(e){}}return ICE0}
-const VER='v7';window.__VER=VER;
+const VER='v8';window.__VER=VER;
 async function join(name){const ICE=await getIce();return new Promise((res,rej)=>{
  if(!window.Peer)return rej(new Error('Sem internet ou PeerJS bloqueado'));
  const S={me:{},ot:null,c:null,p:null,n:0,h:0,last:0,dead:0,tries:0,intentional:false},id='fia-'+name+'-1';
@@ -1762,5 +1830,56 @@ try{const R2=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingB
  R2.dispose();R2.forceContextLoss&&R2.forceContextLoss()}catch(e){}
 })();
 </script>
+<script>
+// ===== CONTROLE BLUETOOTH / USB (Gamepad API) =====
+(()=>{
+if(!navigator.getGamepads)return;
+const KM=[{l:'KeyA',r:'KeyD',u:'KeyW',d:'KeyS',p:'KeyF',k:'KeyG',s:'KeyH',g:'KeyT'},{l:'ArrowLeft',r:'ArrowRight',u:'ArrowUp',d:'ArrowDown',p:'KeyK',k:'KeyL',s:'KeyJ'}];
+const css=document.createElement('style');css.textContent='.gpf{outline:3px solid #fff!important;outline-offset:3px;filter:brightness(1.25)}#gpt{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:50;background:rgba(0,0,0,.78);color:#fff;font:600 14px system-ui,sans-serif;padding:8px 14px;border-radius:20px;pointer-events:none;opacity:0;transition:opacity .3s;text-align:center;max-width:92vw}#gpt.on{opacity:1}';document.head.appendChild(css);
+const tt=document.createElement('div');tt.id='gpt';document.body.appendChild(tt);let tto=0;
+const toast=t=>{tt.textContent=t;tt.classList.add('on');clearTimeout(tto);tto=setTimeout(()=>tt.classList.remove('on'),4200)};
+const $=id=>document.getElementById(id),vis=e=>!!e&&e.getClientRects().length>0;
+const S=[0,1].map(()=>({held:{},prev:[]}));
+const ev=(t,code)=>window.dispatchEvent(new KeyboardEvent(t,{code,key:code,bubbles:true}));
+let ctxPrev=null,armed=true,fe=null,nPads=0,lastPads=[];const nv={l:0,r:0,u:0,d:0,t:0};
+function root(){const d=$('dlg');if(vis(d))return d;const p=$('ps');if(vis(p))return p;const f=$('fn');if(vis(f))return f;const m=$('menu');if(vis(m)&&typeof st!=='undefined'&&st=='menu')return m;return null}
+const items=r=>[...r.querySelectorAll('button,summary,input')].filter(e=>!e.disabled&&vis(e));
+const ctr=e=>{const b=e.getBoundingClientRect();return{x:b.left+b.width/2,y:b.top+b.height/2}};
+function pick(list,cur,dx,dy){const c=ctr(cur);let best=null,bs=1e9;list.forEach(e=>{if(e===cur)return;const r=ctr(e),vx=r.x-c.x,vy=r.y-c.y,al=dx?vx*dx:vy*dy;if(al<=4)return;const ac=dx?Math.abs(vy):Math.abs(vx),s=al+ac*2.2;if(s<bs){bs=s;best=e}});return best}
+function setFocus(e){if(fe)fe.classList.remove('gpf');fe=e;if(e){e.classList.add('gpf');try{e.scrollIntoView({block:'nearest',inline:'nearest'})}catch(x){}}}
+const btn=(pd,i)=>!!(pd.buttons[i]&&pd.buttons[i].pressed);
+const dirs=pd=>{const ax=pd.axes[0]||0,ay=pd.axes[1]||0;return{l:ax<-.5||btn(pd,14),r:ax>.5||btn(pd,15),u:ay<-.5||btn(pd,12),d:ay>.5||btn(pd,13)}};
+function navTick(r,pads,now,edge){const list=items(r);if(!list.length)return;
+ if(!fe||!list.includes(fe))setFocus(list.find(e=>e.classList.contains('sel'))||list[0]);
+ const D={l:0,r:0,u:0,d:0};pads.forEach(p=>{const d=dirs(p);for(const k in D)D[k]=D[k]||d[k]});
+ for(const k of['l','r','u','d']){if(D[k]){if(!nv[k]||now>nv.t){const n=pick(list,fe,k=='l'?-1:k=='r'?1:0,k=='u'?-1:k=='d'?1:0);if(n)setFocus(n);nv.t=now+(nv[k]?130:380)}nv[k]=1}else nv[k]=0}
+ if(edge(0)&&fe){if(fe.tagName=='INPUT')fe.focus();else fe.click()}
+ if(edge(1)&&r.id=='ps'){const c=$('pc');if(c)c.click()}}
+function gameKeys(slot,pd){const k=KM[slot],w={},ax=pd.axes[0]||0,ay=pd.axes[1]||0;
+ if(ax<-.45||btn(pd,14))w[k.l]=1;if(ax>.45||btn(pd,15))w[k.r]=1;if(ay<-.55||btn(pd,12))w[k.u]=1;if(ay>.55||btn(pd,13)||btn(pd,4)||btn(pd,6))w[k.d]=1;
+ if(btn(pd,2))w[k.p]=1;if(btn(pd,0))w[k.k]=1;if(btn(pd,3)||btn(pd,5)||btn(pd,7))w[k.s]=1;if(btn(pd,1)&&k.g)w[k.g]=1;return w}
+function sync(slot,want){const h=S[slot].held;for(const c in want)if(!h[c]){h[c]=1;ev('keydown',c)}for(const c in h)if(h[c]&&!want[c]){h[c]=0;ev('keyup',c)}}
+function poll(now){requestAnimationFrame(poll);
+ const pads=[...(navigator.getGamepads()||[])].filter(Boolean).slice(0,2);lastPads=pads;
+ if(pads.length!==nPads){if(pads.length>nPads)toast('🎮 Controle conectado · analógico/direcional move, X soco, A chute, Y especial, B agarrão. Sem som? Toque na tela uma vez.');nPads=pads.length}
+ const r=root(),ctx=r?r.id:'game';
+ if(ctx!==ctxPrev){ctxPrev=ctx;armed=false;setFocus(null);for(const k in nv)nv[k]=0}
+ const any=pads.some(p=>p.buttons.some(b=>b.pressed));if(!armed&&!any)armed=true;
+ const edge0=(slot,i)=>{const p=pads[slot];return !!p&&btn(p,i)&&!S[slot].prev[i]};
+ const edge=i=>pads.some((p,s)=>edge0(s,i));
+ if(r)navTick(r,pads,now,edge);
+ else{
+  if(typeof st!=='undefined'&&st=='cine'&&(edge(0)||edge(2)||edge(9)))window.dispatchEvent(new Event('pointerdown'));
+ }
+ if(edge(9)&&(r&&r.id=='ps'||!r)){ev('keydown','Escape');ev('keyup','Escape')}
+ [0,1].forEach(s=>{const p=pads[s];sync(s,p&&!r&&armed?gameKeys(s,p):{});S[s].prev=p?p.buttons.map(b=>b.pressed):[]})}
+requestAnimationFrame(poll);
+addEventListener('gamepaddisconnected',()=>toast('🎮 Controle desconectado'));
+// vibracao ao levar dano
+try{if(typeof hit==='function'){const _h=hit;window.hit=function(a,v,s){const r=_h.apply(this,arguments);try{const me=(typeof mode!=='undefined'&&mode==3)?F[net.role]:F[0],g=lastPads[0];if(v===me&&g&&g.vibrationActuator&&g.vibrationActuator.playEffect){const p=g.vibrationActuator.playEffect('dual-rumble',{startDelay:0,duration:130,weakMagnitude:.5,strongMagnitude:.8});if(p&&p.catch)p.catch(()=>{})}}catch(e){}return r}}}catch(e){}
+const hp=document.getElementById('help');if(hp)hp.innerHTML+='<br><b>Controle (Bluetooth/USB):</b> analógico ou direcional move (cima pula, baixo defende) · X soco · A chute · Y ou RB/RT especial · B agarrão · LB/LT defende · Start pausa · nos menus: direcional move e A confirma.';
+})();
+</script>
+
 </body>
 </html>
