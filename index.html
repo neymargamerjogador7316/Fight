@@ -333,9 +333,8 @@ function atkCheck(ty){const l=L(),r=F[1-net.role],s=A[ty];const qk=ty=='s'&&r.ch
 function netTick(dt){if(!room)return;
  const ps=room.peers().filter(p=>p.presence&&p.presence.j).sort((a,b)=>a.presence.j-b.presence.j||(a.peer<b.peer?-1:1)).slice(0,2);
  const mi=ps.findIndex(p=>p.isMe&&p.sameTab);if(mi<0){if(ps.length>=2)msg('SALA CHEIA');return}
- net.role=mi;let l=F[mi],r=F[1-mi];
- if(ps.length<2){if(st!='wait'&&room&&room.connectedOnce){onlineQuit();return}if(st!='wait'){st='wait';endCineUi();msg('AGUARDANDO AMIGO…')}}else if(room){room.connectedOnce=true}
- else{const o=ps[1-mi].presence,a=human(C1),b=human(C2),i={l:a.l||b.l,r:a.r||b.r,u:a.u||b.u,b:a.b||b.b,p:a.p||b.p,k:a.k||b.k,s:a.s||b.s};
+ net.role=mi;let l=F[mi],r=F[1-mi];{const q=ps[1-mi];window.__verBad=!!(q&&q.presence.v&&window.__VER&&q.presence.v!==window.__VER)}
+ if(ps.length<2){if(st!='wait'&&room&&room.connectedOnce){if(window.onlineQuit)window.onlineQuit();return}if(st!='wait'){st='wait';endCineUi();msg('AGUARDANDO AMIGO…')}}else{room.connectedOnce=true;const o=ps[1-mi].presence,a=human(C1),b=human(C2),i={l:a.l||b.l,r:a.r||b.r,u:a.u||b.u,b:a.b||b.b,p:a.p||b.p,k:a.k||b.k,s:a.s||b.s};
   ps.forEach((p,k)=>{const c=+p.presence.c|0;if(CH[c]&&F[k].i!==c){S.remove(F[k].g,F[k].pm);F[k]=mk(c);$('n'+(k+1)).textContent=CH[c].n}});
   l=F[mi];r=F[1-mi];
   if(st=='wait'&&mi==0){F[0].w=F[1].w=0;round=1;startCine()}
@@ -348,8 +347,7 @@ function netTick(dt){if(!room)return;
   if(mi==0){if(st=='fight'){time-=dt;if(F[0].ko||F[1].ko)endRound();else if(time<=0)endRound('TEMPO!')}}
   else{const h=ps[0].presence;
    if(h.ep!==net.ep){net.ep=h.ep;resetRound()}const ph=h.ph||'wait';if(ph=='fin'){net.fw=(h.fw|0);if(!net.fin&&window.onlineFinish)window.onlineFinish(net.fw);st='fin'}else if(ph=='cine'){if(st!='cine')startCine()}else{st=ph;if(ph=='menu')$('menu').style.display='flex'}
-   if(h.sc!=null&&window.__apply&&window.__getScenario&&h.sc!==window.__getScenario())window.__apply(h.sc);
-   if(h.th!=null&&window.__setTheme&&window.__getTheme&&h.th!==window.__getTheme())window.__setTheme(h.th);
+   if(h.sc!=null&&h.th!=null&&window.__apply&&window.__setTheme&&(h.sc!==window.__getScenario()||h.th!==window.__getTheme())){try{window.__setTheme(h.th);window.__apply(h.sc)}catch(e){}}
    round=h.rd||1;time=h.tm==null?60:h.tm;F[0].w=h.wa|0;F[1].w=h.wb|0;msg(String(h.m||''))}
   if(st=='fight'){step(l,r,i,dt);updPj(l,r,dt)}if(st!='cine')sep();hud()}
  const n=performance.now();if(n-net.pt>40){net.pt=n;l=F[mi];
@@ -357,14 +355,14 @@ function netTick(dt){if(!room)return;
   if(mi==0&&ps.length>=2)Object.assign(p,{ph:st,rd:round,tm:Math.ceil(time),ep:net.ep,m:$('msg').textContent,wa:F[0].w,wb:F[1].w,fw:net.fw||0,
    sc:window.__getScenario?window.__getScenario():0,th:window.__getTheme?window.__getTheme():0});
   if(!room.sendReady||room.sendReady())room.presence(p).catch(()=>{})}}
-async function goOnline(){const s=$('st');s.textContent='Conectando…';
- try{const rm=await claude.use('room');if(!rm){s.textContent='Online indisponível: seu amigo precisa abrir o link logado no Claude, com acesso ao jogo.';return}
+async function goOnline(){if(goOnline.b||room)return;goOnline.b=1;const s=$('st');s.textContent='Conectando…';
+ try{const rm=await claude.use('room');if(!rm){s.textContent='Online indisponível neste aparelho.';return}
   const code=($('rc').value.toLowerCase().replace(/[^a-z0-9]/g,'')||'amigos').slice(0,20);
-  room=await rm.join('luta-'+code);mode=3;net={ac:null,hc:null,bh:null,ep:0,pt:0,role:0,pjc:0,fin:0,fw:0};room.onDisconnect=onlineQuit;
+  room=await rm.join('luta-'+code);mode=3;net={ac:null,hc:null,bh:null,ep:0,pt:0,role:0,pjc:0,fin:0,fw:0};room.onDisconnect=(...a)=>{if(window.onlineQuit)window.onlineQuit(...a)};
   R.setPixelRatio(Math.min(devicePixelRatio,.65));R.shadowMap.enabled=false;dl.castShadow=false;
   setF(sel[0],sel[0]);st='wait';round=1;resetRound();msg('AGUARDANDO AMIGO…');$('menu').style.display='none';$('rm').textContent='Sala: '+code;
   await room.presence({j:Date.now(),c:sel[0],x:0,y:0,f:1,at:0,hp:F[0].mx,ko:0,st:0,wk:0,bk:0,ac:0,hc:0,bh:0,mt:0,cb:0});
- }catch(e){s.textContent='Não consegui conectar: '+((e&&e.message)||'erro')}}
+ }catch(e){s.textContent='Não consegui conectar: '+((e&&e.message)||'erro')}finally{goOnline.b=0}}
 // menu
 [0,1].forEach(k=>{const r=$('r'+(k+1));CH.forEach((c,i)=>{const b=document.createElement('button');b.className='chip'+(sel[k]==i?' sel':'');b.innerHTML=`<i style="background:#${c.col.toString(16).padStart(6,'0')}"></i>${c.n}<br><small style="font:11px system-ui;color:#9fb3c8">${c.st}</small>`;
  b.onclick=()=>{sel[k]=i;[...r.children].forEach((x,j)=>x.classList.toggle('sel',j==i));if(st=='menu'&&mode!=3)setF(sel[0],sel[1])};r.appendChild(b)})});
@@ -442,7 +440,7 @@ async function onlineFinish(w){if(net.fin)return;net.fin=1;net.fw=w;st='fin';msg
  try{await FATX(F[w],F[1-w])}catch(e){console.warn('Fatality online:',e)}
  await wait(1800);if(mode!==3)return;msg($('n'+(w+1)).textContent+' VENCEU A PARTIDA!');await wait(1800);
  $('cb').style.display='none';$('menu').style.display='flex';st='menu';}
-window.onlineFinish=onlineFinish;
+window.onlineFinish=onlineFinish;window.onlineQuit=onlineQuit;
 endRound=async function(why){if(st=='end'||st=='fin'||st=='menu')return;const m=mid;st='end';const a=F[0].hp/F[0].mx,b=F[1].hp/F[1].mx,w=a>b?0:b>a?1:-1;
  msg(why||'KO!');if(w>=0){F[w].w++;F[w].win=1}hud();await wait(1700);if(m!=mid)return;
  msg(w>=0?$('n'+(w+1)).textContent+' VENCEU!':'EMPATE');await wait(1600);if(m!=mid)return;
@@ -814,7 +812,7 @@ function cineExtra(f,k){const now=performance.now(),d=Math.min(.05,(now-(f._cn||
   else if(c=='drop'){ghostOf(f,0xff9a3a,.3);sparkAt(f.x,f.y+1.2,0xffa040,5,4,.6);puffAt(f.x,f.y+1.5,.8,0x555060,0,.5,.6)}else sparkAt(f.x+rn()-.5,1.2+rn()*1.5,0xb06bff,3,2,.4)}}
  else{if(!f._arr){f._arr=1;arrival(f,k)}if(tt<2.2){f._at=(f._at||0)-d;if(f._at<=0){f._at=.7;groundAt(f.x,col,2,.8);sparkAt(f.x,.2,col,4,3,.5)}}}}
 const _cf=cineFx;cineFx=function(f,k,tt){_cf(f,k,tt);try{cineExtra(f,k)}catch(e){}};
-const _sc=startCine;startCine=function(){_sc();{let n;do n=Math.floor(rn()*TH.length);while(n==ti);try{setTheme(n)}catch(e){}}vsOn=0;vs.classList.remove('on');F.forEach(f=>{f._arr=0;f._pt=0;f._at=0})};
+const _sc=startCine;startCine=function(){_sc();if(!(mode==3&&net.role==1)){let n;do n=Math.floor(rn()*TH.length);while(n==ti);try{setTheme(n)}catch(e){}}vsOn=0;vs.classList.remove('on');F.forEach(f=>{f._arr=0;f._pt=0;f._at=0})};
 const _ec=endCineUi;endCineUi=function(){_ec();vs.classList.remove('on')};
 const _rc=runCine;runCine=function(dt,host){_rc(dt,false);const nc=$('nc'),f=F[ct<2.4?0:1];if(f&&nc)nc.style.setProperty('--cc','#'+f.ch.col.toString(16).padStart(6,'0'));
  if(ct>=4.8&&!vsOn){vsOn=1;vs.querySelector('.a').textContent=F[0].ch.n;vs.querySelector('.b').textContent=F[1].ch.n;vs.classList.remove('on');void vs.offsetWidth;vs.classList.add('on');fl(.8);spd(.8);sh=Math.max(sh,1.4);cp.zoom+=1;beep(70,.5,'sawtooth',.22);beep(900,.12,'square',.08)}
@@ -1368,6 +1366,8 @@ function seq(i,s,t,sd){const[bp,rt,sc,w,dk]=TK[i],L=sc.length,bar=(s>>4)&3,p=s&1
  if(kk.includes(p))tn(150,40,.2,'sine',.9,MB,t);if(dk==3?p==8:(p==4||p==12))nz(.13,.45,1800,800,.8,MB,t);if(dk!=3&&p%(dk==1?4:2)==0)nz(.04,.18,7000,7000,1,MB,t)}
 setInterval(()=>{if(!ok()||cur<0)return;const T=TK[cur],sd=60/T[0]/4;if(nxt<T0()-.5)nxt=T0();while(nxt<T0()+.25){seq(cur,sti,nxt,sd);nxt+=sd;sti++}},50);
 setInterval(()=>{if(!ok())return;play(st=='menu'||st=='cine'?4:st=='fin'?6:SC[cs][6]);MB.gain.value=MU?(paused?.08:.3):0;lb.style.display=st=='menu'?'none':'block'},250);
+const _sus=()=>{try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}try{speechSynthesis.cancel()}catch(e){}},_res=()=>{try{if(AC&&AC.state==='suspended'&&!document.hidden)AC.resume()}catch(e){}};
+document.addEventListener('visibilitychange',()=>document.hidden?_sus():_res());addEventListener('pagehide',_sus);addEventListener('pageshow',_res);addEventListener('blur',()=>{if(document.hidden)_sus()});
 // ---------- características por lutador ----------
 const PR=s=>{const o={};s.split(',').forEach(x=>{const[k,v]=x.split(':');o[k]=+v});return o};
 const CT={
@@ -1513,7 +1513,7 @@ cam.far=700;cam.updateProjectionMatrix();const lb=document.createElement('div');
 const rim=S.children.find(o=>o.isDirectionalLight&&o!==dl);let curS=null;
 function apply(i){cs=i;if(curS)S.remove(curS.g);const b=cache[i]||(cache[i]=build(i));curS=b;S.add(b.g);const L=__L;L.bgB.setHex(b.hor);S.background.copy(L.bgB);S.fog.near=b.fn;S.fog.far=b.ff;S.fog.color.copy(S.background);
  L.hemi.color.setHex(b.hor).lerp(new Q.Color(0xffffff),.45);L.hemi.groundColor.setHex(b.f2).multiplyScalar(.6);dl.color.setHex(b.dc);L.base.h=b.hi;L.base.d=b.di;if(rim)rim.color.setHex(b.top).lerp(new Q.Color(0xffffff),.35);lb.textContent='📍 '+b.name.toUpperCase()}
-const _sc=startCine;startCine=function(){_sc();let n;do n=(rn()*SC.length)|0;while(n==cs);apply(n)};
+const _sc=startCine;startCine=function(){_sc();if(mode==3&&net.role==1)return;let n;do n=(rn()*SC.length)|0;while(n==cs);apply(n)};
 let lt=performance.now(),T=0;const _rd=R.render;R.render=function(s,c){const n=performance.now(),dt=Math.min(.05,(n-lt)/1000);lt=n;T+=dt;
  try{if(curS){curS.an.forEach(f=>f(T,dt));const L=__L,k=Math.min(1,(S.background.r+S.background.g+S.background.b)/(L.bgB.r+L.bgB.g+L.bgB.b+1e-4));curS.sky.material.color.setScalar(k)}
  if(st=='fight'&&!paused&&mode!=3)F.forEach(f=>{if(f.bld>0){f.bld-=dt;f.hp=Math.max(1,f.hp-3*dt);if(rn()<.1)burst(f.x,f.y+1.5,0xb02020,1,2)}if(f._bt>0){f._bt-=dt;if(f._bt<=0)f._bs=0}if(nm(f)=='MAURO')f.mt=Math.min(100,f.mt+dt*1.2)})}catch(e){console.error(e)}
@@ -1529,25 +1529,40 @@ bt('mm','🎵','8px',b=>{MU=!MU;b.style.opacity=MU?.8:.3});bt('vv','🗣','54px'
 (()=>{
 const ICE0={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]};
 async function getIce(){if(Array.isArray(window.ICE_SERVERS)&&window.ICE_SERVERS.length)return{iceServers:window.ICE_SERVERS};const M=window.METERED;if(M&&M.app&&M.key){try{const r=await fetch('https://'+M.app+'.metered.live/api/v1/turn/credentials?apiKey='+M.key);const j=await r.json();if(Array.isArray(j)&&j.length)return{iceServers:[{urls:'stun:stun.l.google.com:19302'},...j]}}catch(e){}}return ICE0}
+const VER='v7';window.__VER=VER;
 async function join(name){const ICE=await getIce();return new Promise((res,rej)=>{
  if(!window.Peer)return rej(new Error('Sem internet ou PeerJS bloqueado'));
- const S={me:{},ot:null,c:null,p:null,n:0,h:0},id='fia-'+name+'-1';setInterval(()=>{const e=document.getElementById('rm');if(e&&/^(v4 · )?Sala/.test(e.textContent))e.textContent='v4 · Sala: '+name+' · '+(S.h?'anfitrião':'convidado')+' · link '+(S.c&&S.c.open?'ok':'não')+' · recebido '+S.n},500);
+ const S={me:{},ot:null,c:null,p:null,n:0,h:0,last:0,dead:0,tries:0,intentional:false},id='fia-'+name+'-1';
+ let done=0;
+ const ok=()=>{if(!done){done=1;res(room)}},fail=m=>{if(!done){done=1;clearInterval(lab);clearInterval(hb);try{S.p.destroy()}catch(e){}rej(new Error(m))}};
+ const fresh=()=>Date.now()-S.last<8000;
+ const sendRaw=()=>{if(S.c&&S.c.open)try{S.c.send(S.me)}catch(e){}};
+ const disconnected=()=>{if(S.intentional||S.dead||room.disconnected)return;room.disconnected=true;S.ot=null;if(typeof room.onDisconnect==='function')room.onDisconnect('QUITALITY')};
+ const lab=setInterval(()=>{const e=document.getElementById('rm');if(e&&/^(v\d+ · )?Sala/.test(e.textContent))e.textContent=VER+' · Sala: '+name+' · '+(S.h?'anfitrião':'convidado')+' · link '+(S.c&&S.c.open?'ok':'não')+' · recebido '+S.n+(window.__verBad?' · ⚠ VERSÃO DIFERENTE, recarregue':'')},500);
+ const hb=setInterval(()=>{if(S.dead)return;sendRaw();if(S.c&&S.c.open&&S.ot&&!fresh()&&Date.now()-S.last>10000)disconnected()},500);
  const room={onDisconnect:null,disconnected:false,peers(){
   const local={peer:S.h?'host':'guest',isMe:true,sameTab:true,presence:S.me};
   const remote=S.ot?{peer:S.h?'guest':'host',isMe:false,sameTab:false,presence:S.ot}:null;
-  return S.h?(remote?[local,remote]:[local]):(remote?[remote,local]:[local]);
- },
+  return S.h?(remote?[local,remote]:[local]):(remote?[remote,local]:[local])},
   sendReady(){return !!(S.c&&S.c.open&&(!S.c.dataChannel||S.c.dataChannel.bufferedAmount<32768))},
-  presence(p){S.me=Object.assign({},S.me,p);if(this.sendReady())try{S.c.send(S.me)}catch(e){}return Promise.resolve()},
-  leave(){S.intentional=true;try{if(S.c&&S.c.open)S.c.send({__quit:1});}catch(e){}try{S.p.destroy()}catch(e){}return Promise.resolve()}};
- const disconnected=()=>{if(S.intentional||room.disconnected)return;room.disconnected=true;S.ot=null;if(typeof room.onDisconnect==='function')room.onDisconnect('QUITALITY')};
- const wire=c=>{S.c=c;c.on('data',d=>{if(d&&d.__quit){disconnected();return}S.ot=d;S.n++});c.on('close',disconnected);c.on('error',disconnected);const go=()=>{try{c.send(S.me)}catch(e){}};c.open?go():c.on('open',go)};
- const guest=()=>{const p=S.p=new Peer(undefined,{config:ICE});p.on('error',e=>rej(new Error(e.type=='peer-unavailable'?'Sala não encontrada, tente de novo':e.type)));
-  p.on('open',()=>{const c=p.connect(id,{reliable:true});wire(c);c.on('open',()=>res(room));setTimeout(()=>{if(!c.open)rej(new Error('Tempo esgotado ao conectar'))},25000)})};
- const p=S.p=new Peer(id,{config:ICE});
- p.on('open',()=>{S.h=1;p.on('connection',c=>{if(S.c&&S.c.open){c.close();return}wire(c)});res(room)});
- p.on('error',e=>{if(e.type=='unavailable-id'){try{p.destroy()}catch(x){}guest()}else if(!S.c)rej(new Error(e.type))});
- p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});
+  presence(p){S.me=Object.assign({},S.me,p,{j:S.h?1:2,v:VER});if(this.sendReady())try{S.c.send(S.me)}catch(e){}return Promise.resolve()},
+  leave(){S.intentional=true;S.dead=1;clearInterval(lab);clearInterval(hb);try{if(S.c&&S.c.open)S.c.send({__quit:1})}catch(e){}try{S.p.destroy()}catch(e){}return Promise.resolve()}};
+ const wire=c=>{if(S.c&&S.c!==c){const o=S.c;S.c=null;S.ot=null;try{o.close()}catch(e){}}
+  S.c=c;S.last=Date.now();
+  c.on('data',d=>{if(S.c!==c||!d||typeof d!=='object')return;if(d.__quit){disconnected();return}S.ot=d;S.last=Date.now();S.n++});
+  const gone=()=>{if(S.c===c){S.c=null;disconnected()}};c.on('close',gone);c.on('error',gone);
+  c.open?sendRaw():c.on('open',sendRaw)};
+ const conn=()=>{const p=S.p;if(S.dead||done||!p||p.destroyed)return;S.tries++;const c=p.connect(id,{reliable:true});wire(c);c.on('open',ok);
+  setTimeout(()=>{if(!c.open&&S.c===c&&!done){try{c.close()}catch(e){}S.c=null;if(S.tries<3)conn();else fail('Tempo esgotado ao conectar (rede bloqueando? tente outro código)')}},10000)};
+ const guest=()=>{const p=S.p=new Peer(undefined,{config:ICE});
+  p.on('error',e=>{if(S.dead||done)return;if(e.type=='peer-unavailable'){S.c=null;if(S.tries<4)setTimeout(()=>{if(!S.dead&&!done)conn()},1500);else fail('Sala não encontrada, tente de novo');return}fail(e.type)});
+  p.on('open',conn);p.on('disconnected',()=>{try{p.reconnect()}catch(e){}})};
+ const host=()=>{const p=S.p=new Peer(id,{config:ICE});
+  p.on('open',()=>{S.h=1;ok()});
+  p.on('connection',c=>{if(S.dead)return;if(S.c&&S.c.open&&fresh()){c.on('open',()=>{try{c.close()}catch(e){}});return}wire(c)});
+  p.on('error',e=>{if(S.dead)return;if(e.type=='unavailable-id'){try{p.destroy()}catch(x){}guest()}else if(!done)fail(e.type)});
+  p.on('disconnected',()=>{try{p.reconnect()}catch(e){}})};
+ host();
 })}
 window.claude=Object.assign(window.claude||{},{use:async n=>n=='room'?{join}:null});
 })();
