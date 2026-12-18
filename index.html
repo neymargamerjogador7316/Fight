@@ -120,6 +120,25 @@ body.cine #lb1,body.cine #lb2{transform:none}body.cine #hud,body.cine #tc,body.c
 @media(prefers-reduced-motion:reduce){#menu .chip img{animation:none}}
 
 </style>
+<style>
+/* tema Israel no menu inicial: azul e branco */
+#menu{--y:#fff;--r:#001a5c;background:radial-gradient(ellipse at 50% 18%,rgba(255,255,255,.24),transparent 58%),linear-gradient(#0a2f8f,#0038b8 45%,#04174a)}
+#menu::before{background:repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,255,255,.06) 46px 92px)}
+#mstar{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;opacity:.1;pointer-events:none}
+#mstar svg{width:min(88vh,88vw);height:min(88vh,88vw)}
+#menu .flag{width:clamp(96px,22vh,170px);margin:0;border:3px solid #fff;box-shadow:0 6px 0 #001a5c,0 10px 24px rgba(0,0,0,.45);animation:wave 3.2s ease-in-out infinite alternate;transform-origin:left center}
+#menu .flag svg{display:block;width:100%;height:auto}
+@keyframes wave{from{transform:skewY(-1.6deg) rotate(-1deg)}to{transform:skewY(1.6deg) rotate(1deg)}}
+#menu .ttl b{background:linear-gradient(#fff,#e4edff 55%,#9fbfff);-webkit-background-clip:text;background-clip:text}
+#menu .ttl small{text-shadow:2px 2px 0 #001a5c,4px 4px 0 #000}
+#menu .tag{color:#dbe7ff}
+#menu .pn{background:rgba(2,18,70,.62);border-color:#3a62c0}
+#menu button{background:#fff;color:#0038b8;border-bottom-color:#8aa8e8}
+#menu button.alt{background:#0038b8;color:#fff;border-bottom-color:#001a5c;outline:2px solid #fff;outline-offset:-2px}
+#menu .chip{background:rgba(2,18,70,.7);border-color:#3a62c0}
+#menu .chip.sel{background:#1c4cc0;border-color:#fff}
+#st,#help{color:#dbe7ff}
+</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -141,9 +160,10 @@ body.cine #lb1,body.cine #lb2{transform:none}body.cine #hud,body.cine #tc,body.c
 <div id="fn"></div><div id="xr">☠ RAIO-X<small style="font-size:.3em">🦴 ossos quebrados 🦴</small></div><div id="dlg"></div>
 <div id="tp"><div id="fd">Faça um golpe para ver o frame data</div><div class="row"><button id="tr">● GRAVAR</button><button id="ty" class="alt">▶ REPRODUZIR</button><button id="th" class="alt">CAIXAS</button></div><label>Gravidade do juggle <input type="range" id="tg" min=".3" max="1.6" step=".1" value="1" style="width:110px;padding:0"></label></div>
 <div id="rot">Gire o celular<br>para o modo paisagem</div>
-<div id="menu"><div id="mw">
+<div id="menu"><div id="mstar"><svg viewBox="60 30 100 100" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#fff" stroke-width="3"><polygon points="110,44 141.2,98 78.8,98"/><polygon points="110,116 78.8,62 141.2,62"/></g></svg></div><div id="mw">
+ <div class="flag" aria-label="Bandeira de Israel"><svg viewBox="0 0 220 160" xmlns="http://www.w3.org/2000/svg"><rect width="220" height="160" fill="#fff"/><rect y="16" width="220" height="20" fill="#0038b8"/><rect y="124" width="220" height="20" fill="#0038b8"/><g fill="none" stroke="#0038b8" stroke-width="5" stroke-linejoin="miter"><polygon points="110,44 141.2,98 78.8,98"/><polygon points="110,116 78.8,62 141.2,62"/></g></svg></div>
  <h1 class="ttl"><small>FIGHT AN</small><b>ISRAEL</b></h1>
- <div class="tag">ARENA DE LUTA 3D</div>
+ <div class="tag">ARENA DE LUTA 3D · ישראל ✡</div>
  <div class="pn"><div class="lb">Seu lutador</div><div class="row" id="r1"></div></div>
  <div class="pn" id="opponentPanel"><div class="lb">Adversário da CPU / online</div><div class="row" id="r2"></div></div>
  <div class="pn"><div class="lb">Modos</div>
@@ -637,7 +657,7 @@ cy=function(r,h,c,y,p){const k=r+'_'+h,g=CC[k]||(CC[k]=new THREE.CylinderGeometr
 
 let q=0,ac=0,nf=0;
 function setQ(l){q=l;R.setPixelRatio([Math.min(devicePixelRatio,1.25),1,.85,.7][l]);R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(l>=2)dl.castShadow=false;window.TIER&&TIER(l);try{R.render(S,cam)}catch(e){}}
-addEventListener('resize',()=>setQ(q));q=((matchMedia&&matchMedia('(pointer:coarse)').matches)||devicePixelRatio>=2)?1:0;setQ(q);
+addEventListener('resize',()=>setQ(q));q=((matchMedia&&matchMedia('(pointer:coarse)').matches)||devicePixelRatio>=2)?1:0;setQ(q);window.__Q0=q;
 const _p=pose;pose=function(f,tt,dt){_p(f,tt,dt);if(f.fxo||f.en!=null){f._p=null;return}
  const g=f.g,tq=f.tq,hd=f.hd,b=f.b,mv=f.walk>0,id=f.at<=0&&f.stun<=0&&!f.blk&&!f.ko&&f.y<=0&&!f.win;
  if(f.ko){if(!f.k0)f.k0=tt;const p=Math.min(1,(tt-f.k0)/.45),e=1-Math.pow(1-p,3);g.rotation.x=-Math.PI/2*e;g.position.y=.4*e+Math.sin(p*Math.PI)*.5*(1-p)}else f.k0=0;
@@ -1913,7 +1933,7 @@ try{const oo=over;over=function(win){try{if(win){give('win');if(F[0].hp>=F[0].mx
  if(win){SV.w++;if(SV.w>REC){REC=SV.w;W('fia-sv',REC)}if(SV.w>=3)give('sv3');if(SV.w>=10)give('sv10');toast('Sobrevivência: '+SV.w+' vitórias · recorde '+REC);nextSv()}
  else{const n=SV.w;SV=null;$('cb').style.display='none';ask('SOBREVIVÊNCIA<br>Você caiu após <b>'+n+'</b> vitória(s).<br>Recorde: <b>'+REC+'</b>',['MENU']).then(()=>{$('menu').style.display='flex';st='menu'})}};window.over=over}catch(e){}
 // ---- ajustes ----
-let LQ=J('fia-lq',0);const aq=()=>{try{R.setPixelRatio(LQ?1:Math.min(devicePixelRatio||1,2));dispatchEvent(new Event('resize'))}catch(e){}};if(LQ)aq();
+let LQ=J('fia-lq',0);const aq=()=>{try{setQ(LQ?3:(window.__Q0||0))}catch(e){}};if(LQ)aq();
 async function cfg(){for(;;){const i=await ask('⚙ AJUSTES',['FECHAR','Gráficos: '+(LQ?'BAIXO (leve)':'ALTO'),'Música: '+(typeof MU!=='undefined'&&MU?'SIM':'NÃO')]);if(!i)break;if(i==1){LQ=LQ?0:1;W('fia-lq',LQ);aq()}else{try{MU=!MU}catch(e){}}}}
 const ach=()=>ask('🏆 CONQUISTAS<br><br>'+Object.keys(AL).map(k=>(AU[k]?'✅ ':'🔒 ')+AL[k][0]+' — '+AL[k][1]).join('<br>')+'<br><br>Recorde Sobrevivência: '+REC,['FECHAR']);
 // ---- menu ----
@@ -1960,6 +1980,28 @@ try{const op=pose;pose=function(f,tt,dt){op(f,tt,dt);if(f.fxo||f.en!=null||!f.ch
  }catch(e){}};window.pose=pose}catch(e){}
 try{const oi=interact;interact=function(f,o,d){const ok=!(f.cd>0)&&d<1.4&&!o.ko&&o.y<.5;oi.apply(this,arguments);if(ok){f._gr=.6;o._gt=.65;try{burst(f.x+f.face*.8,f.y+1.4,0xffffff,10,5);beep(140,.12,'triangle')}catch(e){}}};window.interact=interact}catch(e){}
 try{const oh=hit;hit=function(a,v,s){const bk=v.blk&&v.face==-a.face;const r=oh.apply(this,arguments);try{if(bk){v._bk=.2}else{v._hs=s.big?.35:.2}}catch(e){}return r};window.hit=hit}catch(e){}
+})();
+</script>
+
+<script>
+// ===== v11: buffer de comandos, cancelamento de golpes, vibração e qualidade automática =====
+(()=>{
+// buffer: aperto feito durante um golpe é guardado por 0,22s e sai assim que o lutador fica livre
+try{const os=step;step=function(f,o,i,dt){
+ if(mode==3||f!==F[0]||f.ko)return os(f,o,i,dt);
+ const pv=f._pi||{},ep=i.p&&!pv.p,ek=i.k&&!pv.k;f._pi={p:i.p,k:i.k};
+ // cancelamento: se o golpe acertou, soco↔chute encadeiam sem esperar o fim da animação
+ if(f.at>0&&f.done&&o.stun>0&&!o.ko&&((f.ty=='p'&&(ek||ep))||(f.ty=='k'&&ep)))f.at=0;
+ if(f.at>0){if(ep)f._bf={p:1,t:.22};else if(ek)f._bf={k:1,t:.22}}
+ else if(f._bf){f._bf.t-=dt;if(f._bf.t>0&&f.stun<=0&&f.y<=0)i={...i,p:i.p||f._bf.p,k:i.k||f._bf.k};else f._bf=null}
+ const was=f.at>0;os(f,o,i,dt);if(!was&&f.at>0)f._bf=null};window.step=step}catch(e){}
+// vibração do celular ao acertar e ao ser acertado
+try{const oh=hit;hit=function(a,v,s){const r=oh.apply(this,arguments);try{if(navigator.vibrate&&mode!=3){if(v===F[0])navigator.vibrate(s&&s.big?70:35);else if(a===F[0])navigator.vibrate(s&&s.big?40:15)}}catch(e){}return r};window.hit=hit}catch(e){}
+// qualidade automática: se o FPS cair, desce um nível gráfico (só em luta)
+let n=0,t0=performance.now(),low=0;
+(function fps(now){requestAnimationFrame(fps);n++;if(now-t0<2500)return;const v=n*1000/(now-t0);n=0;t0=now;
+ if(document.hidden||typeof st==='undefined'||st!='fight'){low=0;return}
+ if(v<38){if(++low>=2){low=0;try{if(q<3){setQ(q+1);const d=document.createElement('div');d.textContent='Gráficos ajustados para manter o FPS';d.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);transform:translateX(-50%);z-index:60;background:rgba(0,0,0,.8);color:#ffc21a;font:600 13px system-ui;padding:7px 14px;border-radius:18px;pointer-events:none';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}}catch(e){}}}else low=0})(performance.now());
 })();
 </script>
 
