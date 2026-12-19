@@ -1743,5 +1743,76 @@ window.FATX=async function(w,l){
 };
 })();
 </script>
+<script>
+// ===== AUTOMANUTENÇÃO: vigia travamentos, corrige lutadores, protege saves, ajusta qualidade e mostra diagnóstico =====
+(function(){
+const LOG=[],$$=id=>document.getElementById(id);let rep=0,FPS=0,errT=[],open=0;
+const sty=document.createElement('style');sty.textContent='#msb{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:9;width:30px;height:30px;border-radius:50%;border:1px solid #fff5;background:#000a;color:#fff;font-size:15px;opacity:.45;padding:0}#mpn{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:9;width:min(92vw,420px);max-height:60vh;overflow:auto;background:#0c1220f2;border:2px solid #ffc21a;border-radius:10px;padding:10px;color:#dfe8f5;font:12px/1.4 monospace;display:none}#mpn button{margin:4px 4px 0 0;font:12px system-ui;padding:6px 10px}#mtt{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9;background:#000c;color:#ffc21a;border:1px solid #ffc21a;border-radius:8px;padding:6px 12px;font:13px system-ui;pointer-events:none;opacity:0;transition:opacity .3s}.fcut #msb,.cine #msb{display:none}';document.head.appendChild(sty);
+const b=document.createElement('button');b.id='msb';b.textContent='🔧';b.title='Manutenção';document.body.appendChild(b);
+const pn=document.createElement('div');pn.id='mpn';document.body.appendChild(pn);
+const tz=document.createElement('div');tz.id='mtt';document.body.appendChild(tz);
+let tk=0;const toast=m=>{tz.textContent='🔧 '+m;tz.style.opacity=1;clearTimeout(tk);tk=setTimeout(()=>tz.style.opacity=0,3200)};
+const lg=(t,m)=>{LOG.push(new Date().toLocaleTimeString()+' ['+t+'] '+m);if(LOG.length>40)LOG.shift();if(open)upd()};
+const mem=()=>{try{return R.info.memory.geometries+' geom · '+R.info.memory.textures+' tex'}catch(e){return '?'}};
+const rpt=()=>'FPS '+FPS+' · estado '+st+' · qualidade '+(typeof q=='number'?q:'?')+' · reparos '+rep+' · '+mem()+(mode==3?'\nONLINE: '+rate+' msg/s · última msg há '+Math.round((performance.now()-lastT)/1000)+'s':'')+'\n'+LOG.slice(-25).join('\n');
+function upd(){pn.innerHTML='<b>🔧 Automanutenção</b><br>'+rpt().replace(/\n/g,'<br>')+'<br><button id="mr">Reparar agora</button><button id="mc">Copiar relatório</button><button id="mx">Fechar</button>';
+ $$('mr').onclick=()=>soft('manual');$$('mc').onclick=()=>{try{navigator.clipboard.writeText(rpt());toast('Relatório copiado')}catch(e){}};$$('mx').onclick=tog}
+function tog(){open=!open;pn.style.display=open?'block':'none';if(open)upd()}
+b.onclick=tog;addEventListener('keydown',e=>{if(e.code=='F9')tog()});
+function soft(why){rep++;lg('REPARO',why);toast('Reparando: '+why);
+ try{document.body.classList.remove('dark','cine','fcut')}catch(e){}
+ try{if(window.FCAM){FCAM.on=0;FCAM.w=0}}catch(e){}
+ try{FIN=0}catch(e){}
+ ['fn','xr'].forEach(i=>{const e=$$(i);if(e)e.style.display='none'});
+ try{F.forEach(f=>{f.fxo=null;f.en=null;f.g.visible=true;f.g.scale.setScalar(1)})}catch(e){}
+ try{if(mode==3)reco(why);else if(st=='cine'||st=='intro'){mid++;resetRound();st='fight';msg('')}else quit()}catch(e){try{quit()}catch(x){}}}
+window.Manut={repair:soft,report:rpt,log:LOG};
+// 1) vigia de estados travados
+let sS=null,sT=performance.now();const LIM={cine:14,fin:40,xr:10,intro:6};
+setInterval(()=>{try{const n=performance.now();if(st!==sS){sS=st;sT=n}
+ const lim=LIM[st],age=(n-sT)/1000;if(lim&&age>lim&&!document.hidden){sT=n;soft('estado "'+st+'" travado ('+Math.round(age)+'s)');return}
+ // 2) integridade dos lutadores
+ if(st=='fight')F.forEach(f=>{let bad=0;['x','y','vy','hp','mt'].forEach(k=>{if(!isFinite(f[k])){f[k]=k=='hp'?f.mx:0;bad=1}});
+  if(f.mt<0)f.mt=0;if(f.mt>100)f.mt=100;if(f.hp>f.mx)f.hp=f.mx;
+  if(f.g.scale.x<.01){f.g.scale.setScalar(1);bad=1}if(!f.g.visible&&f.en==null){f.g.visible=true;bad=1}
+  if(f.at>3){f.at=0;bad=1}if(f.stun>6){f.stun=0;bad=1}if(Math.abs(f.x)>12){f.x=Math.sign(f.x)*8;bad=1}
+  if(bad){rep++;lg('AUTO','lutador corrigido: '+f.ch.n)}});
+ }catch(e){}},1000);
+// 3) FPS → baixa a qualidade sozinho
+let fr=0,t0=performance.now(),low=0;(function tick(){fr++;requestAnimationFrame(tick)})();
+setInterval(()=>{const n=performance.now();FPS=Math.round(fr*1000/(n-t0));fr=0;t0=n;
+ try{if(st=='fight'&&!paused&&!document.hidden&&FPS<24){if(++low>=3){if(mode==3){if(R.getPixelRatio()>.5){R.setPixelRatio(Math.max(.5,R.getPixelRatio()*.85));lg('AUTO','FPS baixo online ('+FPS+') → resolução '+R.getPixelRatio().toFixed(2));toast('Resolução reduzida')}}else if(q<3){setQ(q+1);lg('AUTO','FPS baixo ('+FPS+') → qualidade '+q);toast('Qualidade reduzida automaticamente')}low=0}}else low=0;
+ if(R.info.memory.geometries>2500&&!soft.w){soft.w=1;lg('AVISO','muitas geometrias na memória')}}catch(e){}if(open)upd()},2000);
+// 4) erros em sequência
+const err=m=>{lg('ERRO',String(m).slice(0,110));const n=performance.now();errT=errT.filter(x=>n-x<5000);errT.push(n);if(errT.length>=8&&st!='menu'){errT=[];soft('erros em sequência')}};
+addEventListener('error',e=>err(e.message));addEventListener('unhandledrejection',e=>err(e.reason&&e.reason.message||e.reason));
+// 5) perda de contexto WebGL
+const cv=$$('c');if(cv){cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lg('GPU','contexto perdido');toast('Gráfico perdido, recuperando…')});cv.addEventListener('webglcontextrestored',()=>{lg('GPU','contexto restaurado');try{setQ(q)}catch(e){}})}
+// 6) saves corrompidos
+['fia-dif','fia-modos','fia-stats'].forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)JSON.parse(v)}catch(e){try{localStorage.removeItem(k)}catch(x){}lg('SAVE','"'+k+'" corrompido, resetado')}});
+// 7) pausa sozinho ao sair da aba (offline)
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&st=='fight'&&mode!=3&&!paused)try{pause(1);lg('AUTO','pausado ao sair da aba')}catch(e){}});
+
+// 8) ONLINE: batimento da conexão, reconexão automática e nova tentativa se a sala falhar
+let lastP=null,lastT=performance.now(),cnt=0,rate=0,rc=0,wantOn=0,tries=0,okT=0;
+function reco(why){if(rc>=3){lg('ONLINE','sem sucesso após 3 tentativas');toast('Não consegui reconectar. Voltando ao menu.');rc=0;wantOn=0;try{quit()}catch(e){}return}
+ rc++;wantOn=1;tries=0;lg('ONLINE','reconectando ('+rc+'/3): '+why);toast('Reconectando… '+rc+'/3');try{quit()}catch(e){}
+ setTimeout(()=>{try{goOnline()}catch(e){}},rc*2500)}
+const bo=$$('b3');if(bo)bo.addEventListener('click',()=>{wantOn=1;tries=0;rc=0});
+setInterval(()=>{try{const n=performance.now(),sx=$$('st');
+ if(mode!=3||!room){lastP=null;lastT=n;okT=0;
+  if(wantOn&&!room&&sx&&/^Não consegui conectar/.test(sx.textContent)&&!goOnline.b){if(++tries<=3){toast('Tentando conectar de novo ('+tries+'/3)');sx.textContent='Conectando…';goOnline()}else{wantOn=0;lg('ONLINE','falha ao conectar: '+sx.textContent)}}
+  return}
+ wantOn=0;if(document.hidden){lastT=n;return}
+ const o=room.peers().find(p=>!p.isMe);
+ if(o&&o.presence){if(!okT)okT=n;if(n-okT>3000)rc=0;
+  if(o.presence!==lastP){lastP=o.presence;lastT=n;cnt++}
+  else if(n-lastT>8000){lastT=n;lg('ONLINE','amigo sem resposta há 8s');toast('Conexão do amigo caiu');try{room.onDisconnect&&room.onDisconnect()}catch(e){}}}
+ else{okT=0;lastT=n}
+}catch(e){}},1000);
+setInterval(()=>{rate=Math.round(cnt/2);cnt=0},2000);
+lg('OK','automanutenção ativa');
+})();
+</script>
 </body>
 </html>
