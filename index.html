@@ -1701,7 +1701,7 @@ window.__roomApi=async function(){
   const id='fia-'+String(name).replace(/[^a-z0-9-]/gi,''),me={peer:'eu',isMe:true,sameTab:true,presence:null},ot={peer:'amigo',isMe:false,sameTab:false,presence:null};
   let conn=null,peer=null,done=0,room;
   const fail=m=>{if(done)return;done=1;try{peer&&peer.destroy()}catch(e){}rej(new Error(m))};
-  room={peers:()=>conn&&conn.open&&ot.presence?[me,ot]:[me],presence:async p=>{me.presence=p;if(conn&&conn.open)conn.send(p)},
+  room={peers:()=>conn&&conn.open&&ot.presence?[me,ot]:[me],presence:async p=>{me.presence=Object.assign({},me.presence,p);if(conn&&conn.open)conn.send(me.presence)},
    sendReady:()=>{try{return !conn||!conn.open||!conn.dataChannel||conn.dataChannel.bufferedAmount<65536}catch(e){return true}},
    leave:async()=>{try{peer.destroy()}catch(e){}},onDisconnect:null};
   const wire=c=>{conn=c;const up=()=>{if(c!==conn)return;conn=null;ot.presence=null;room.onDisconnect&&room.onDisconnect()};
