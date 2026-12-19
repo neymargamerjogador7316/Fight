@@ -1701,14 +1701,14 @@ window.__roomApi=async function(){
   const id='fia-'+String(name).replace(/[^a-z0-9-]/gi,''),me={peer:'eu',isMe:true,sameTab:true,presence:null},ot={peer:'amigo',isMe:false,sameTab:false,presence:null};
   let conn=null,peer=null,done=0,room;
   const fail=m=>{if(done)return;done=1;try{peer&&peer.destroy()}catch(e){}rej(new Error(m))};
-  room={peers:()=>conn&&conn.open&&ot.presence?[me,ot]:[me],presence:async p=>{me.presence=Object.assign({},me.presence,p);if(conn&&conn.open)conn.send(me.presence)},
+  room={peers:()=>conn&&conn.open&&ot.presence?[me,ot]:[me],presence:async p=>{me.presence=Object.assign({},me.presence,p);if(conn&&conn.open)conn.send(JSON.stringify(me.presence))},
    sendReady:()=>{try{return !conn||!conn.open||!conn.dataChannel||conn.dataChannel.bufferedAmount<65536}catch(e){return true}},
    leave:async()=>{try{peer.destroy()}catch(e){}},onDisconnect:null};
   const wire=c=>{conn=c;const up=()=>{if(c!==conn)return;conn=null;ot.presence=null;room.onDisconnect&&room.onDisconnect()};
-   c.on('data',d=>{ot.presence=d});c.on('close',up);c.on('error',up);
-   const ok=()=>{if(me.presence)c.send(me.presence);if(!done){done=1;res(room)}};c.open?ok():c.on('open',ok)};
+   c.on('data',d=>{try{if(d instanceof ArrayBuffer)d=new TextDecoder().decode(d);else if(d&&typeof d!='string'&&d.buffer instanceof ArrayBuffer)d=new TextDecoder().decode(d);if(typeof d=='string')d=JSON.parse(d);if(d&&typeof d=='object'&&!Array.isArray(d)){ot.presence=Object.assign({},ot.presence,d);room._rx=(room._rx||0)+1;room._rxT=performance.now()}}catch(e){room._bad=(room._bad||0)+1}});c.on('close',up);c.on('error',up);
+   const ok=()=>{if(me.presence)c.send(JSON.stringify(me.presence));if(!done){done=1;res(room)}};c.open?ok():c.on('open',ok)};
   const guest=()=>{peer=new Peer();peer.on('error',e=>fail(e.type=='peer-unavailable'?'Sala não encontrada':'erro de conexão ('+e.type+')'));
-   peer.on('open',()=>wire(peer.connect(id,{serialization:'json'})));setTimeout(()=>fail('tempo esgotado'),12000)};
+   peer.on('open',()=>wire(peer.connect(id,{serialization:'raw',reliable:true})));setTimeout(()=>fail('tempo esgotado'),12000)};
   peer=new Peer(id);
   peer.on('open',()=>{peer.on('connection',c=>{if(conn&&conn.open){c.close();return}wire(c)});if(!done){done=1;res(room)}});
   peer.on('error',e=>{if(e.type=='unavailable-id'&&!done){try{peer.destroy()}catch(x){}guest()}else if(!done)fail('erro de conexão ('+e.type+')')});
@@ -1754,7 +1754,7 @@ const tz=document.createElement('div');tz.id='mtt';document.body.appendChild(tz)
 let tk=0;const toast=m=>{tz.textContent='🔧 '+m;tz.style.opacity=1;clearTimeout(tk);tk=setTimeout(()=>tz.style.opacity=0,3200)};
 const lg=(t,m)=>{LOG.push(new Date().toLocaleTimeString()+' ['+t+'] '+m);if(LOG.length>40)LOG.shift();if(open)upd()};
 const mem=()=>{try{return R.info.memory.geometries+' geom · '+R.info.memory.textures+' tex'}catch(e){return '?'}};
-const rpt=()=>'FPS '+FPS+' · estado '+st+' · qualidade '+(typeof q=='number'?q:'?')+' · reparos '+rep+' · '+mem()+(mode==3?'\nONLINE: '+rate+' msg/s · última msg há '+Math.round((performance.now()-lastT)/1000)+'s':'')+'\n'+LOG.slice(-25).join('\n');
+const rpt=()=>'FPS '+FPS+' · estado '+st+' · qualidade '+(typeof q=='number'?q:'?')+' · reparos '+rep+' · '+mem()+(mode==3?'\nONLINE: rx '+(room&&room._rx||0)+(room&&room._bad?' · inválidas '+room._bad:'')+' · remoto '+(()=>{try{const o=room.peers().find(p=>!p.isMe);return o&&o.presence?(o.presence.j?'ok':'sem j'):'nada'}catch(e){return '?'}})()+' · '+rate+' msg/s · última msg há '+Math.round((performance.now()-lastT)/1000)+'s':'')+'\n'+LOG.slice(-25).join('\n');
 function upd(){pn.innerHTML='<b>🔧 Automanutenção</b><br>'+rpt().replace(/\n/g,'<br>')+'<br><button id="mr">Reparar agora</button><button id="mc">Copiar relatório</button><button id="mx">Fechar</button>';
  $$('mr').onclick=()=>soft('manual');$$('mc').onclick=()=>{try{navigator.clipboard.writeText(rpt());toast('Relatório copiado')}catch(e){}};$$('mx').onclick=tog}
 function tog(){open=!open;pn.style.display=open?'block':'none';if(open)upd()}
@@ -1804,9 +1804,9 @@ setInterval(()=>{try{const n=performance.now(),sx=$$('st');
   if(wantOn&&!room&&sx&&/^Não consegui conectar/.test(sx.textContent)&&!goOnline.b){if(++tries<=3){toast('Tentando conectar de novo ('+tries+'/3)');sx.textContent='Conectando…';goOnline()}else{wantOn=0;lg('ONLINE','falha ao conectar: '+sx.textContent)}}
   return}
  wantOn=0;if(document.hidden){lastT=n;return}
- const o=room.peers().find(p=>!p.isMe);
- if(o&&o.presence){if(!okT)okT=n;if(n-okT>3000)rc=0;
-  if(o.presence!==lastP){lastP=o.presence;lastT=n;cnt++}
+ const rx=room._rx||0;
+ if(rx>0){if(!okT)okT=n;if(n-okT>3000)rc=0;
+  if(rx!==lastP){cnt+=rx-(lastP||0);lastP=rx;lastT=n}
   else if(n-lastT>8000){lastT=n;lg('ONLINE','amigo sem resposta há 8s');toast('Conexão do amigo caiu');try{room.onDisconnect&&room.onDisconnect()}catch(e){}}}
  else{okT=0;lastT=n}
 }catch(e){}},1000);
